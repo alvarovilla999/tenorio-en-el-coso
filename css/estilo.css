@@ -130,10 +130,18 @@ body.tras-recorrido .cabecera {
   padding-top: 16px; padding-bottom: 16px;
   border-bottom: 1px solid var(--linea);
 }
+/* Sombra suave detrás de la cabecera para que se lea sobre las imágenes claras de día */
+.cabecera::before {
+  content: ""; position: absolute; inset: 0 0 -46px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(7, 8, 11, 0.66), rgba(7, 8, 11, 0.32) 58%, rgba(7, 8, 11, 0));
+  transition: opacity 0.4s;
+}
+body.tras-recorrido .cabecera::before { opacity: 0; }
+.cabecera .marca, .cabecera .menu a { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6); }
 .marca { font: 400 24px/1 var(--serif); text-decoration: none; white-space: nowrap; }
 .marca i { color: var(--vela); font-size: 0.8em; }
 .menu { display: flex; gap: 34px; margin-left: auto; }
-.menu a { font-size: 16px; text-decoration: none; color: var(--papel-2); transition: color 0.2s; }
+.menu a { font-size: 16px; text-decoration: none; color: var(--papel); transition: color 0.2s; }
 .menu a:hover { color: var(--papel); }
 
 /* ---------------- Escena fija ---------------- */
@@ -151,8 +159,8 @@ body.abierto #lienzo { transform: scale(1); }
   position: absolute; inset: 0; pointer-events: none;
   background:
     radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(5, 6, 9, 0.55) 100%),
-    linear-gradient(to top, rgba(6, 7, 10, 0.85), transparent 34%),
-    linear-gradient(to bottom, rgba(6, 7, 10, 0.55), transparent 18%);
+    linear-gradient(to top, rgba(6, 7, 10, 0.9), rgba(6, 7, 10, 0.62) 15%, transparent 36%),
+    linear-gradient(to bottom, rgba(6, 7, 10, 0.62), transparent 20%);
 }
 .escena__grano {
   position: absolute; inset: -50%; pointer-events: none; opacity: 0.07;
@@ -269,19 +277,59 @@ body.cargando .reloj, body.cargando .rail { opacity: 0; }
 }
 .bloque::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg, rgba(7, 8, 11, 0.9) 0%, rgba(7, 8, 11, 0.75) 42%, rgba(7, 8, 11, 0) 72%);
+  background: linear-gradient(90deg, rgba(7, 8, 11, 0.84) 0%, rgba(7, 8, 11, 0.62) 30%, rgba(7, 8, 11, 0) 54%);
 }
 .bloque[data-lado="der"] { padding: 110px var(--margen) 190px 58vw; }
 .bloque[data-lado="der"]::before {
-  background: linear-gradient(270deg, rgba(7, 8, 11, 0.9) 0%, rgba(7, 8, 11, 0.75) 42%, rgba(7, 8, 11, 0) 72%);
+  background: linear-gradient(270deg, rgba(7, 8, 11, 0.84) 0%, rgba(7, 8, 11, 0.62) 30%, rgba(7, 8, 11, 0) 54%);
 }
-.bloque[data-lado="centro"] { padding: 110px 18vw 200px; align-items: center; text-align: center; }
+.bloque[data-lado="centro"] { padding: clamp(96px, 11vh, 150px) 18vw 200px; align-items: center; text-align: center; justify-content: flex-start; }
 .bloque[data-lado="centro"]::before {
-  background: radial-gradient(60% 56% at 50% 50%, rgba(7, 8, 11, 0.8), rgba(7, 8, 11, 0) 100%);
+  background: radial-gradient(56% 42% at 50% 18%, rgba(7, 8, 11, 0.78), rgba(7, 8, 11, 0) 100%);
 }
 .bloque p { color: var(--papel-2); max-width: 36ch; font-size: clamp(18px, 1.15vw, 22px); }
 .bloque[data-lado="centro"] p { margin-left: auto; margin-right: auto; }
-.bloque--ancho { padding-right: 44vw; padding-bottom: 260px; }
+.bloque--ancho { padding-right: 56vw; }
+/* Puestos en pantallas de hasta 960 px de alto: lista compacta en una columna, para que quepa sin tapar los food trucks */
+@media (min-width: 821px) and (max-height: 960px) {
+  .bloque .puestos { margin-top: 10px; max-width: 320px; }
+  .bloque .puesto { grid-template-columns: 28px 1fr; padding: 3px 0 2px; }
+  .bloque .puesto::before { font-size: 18px; }
+  .bloque .puesto__nombre { font-size: 15px; }
+}
+/* Columna estrecha (acceso): que el título no se junte con la pancarta y el párrafo no tape la taquilla */
+.bloque--estrecho .titulo { font-size: clamp(40px, min(3.9vw, 7vh), 76px); }
+.bloque--estrecho p { max-width: 30ch; }
+@media (min-width: 821px) {
+  /* El título de los puestos va en una línea, sobre los tendidos, para dejar sitio a la lista */
+  .bloque--ancho .titulo { width: max-content; max-width: 62vw; }
+}
+/* Entradas: velo algo más fuerte, porque los párrafos caen sobre la fachada clara */
+.bloque--entradas[data-lado="der"]::before { background: linear-gradient(270deg, rgba(7, 8, 11, 0.9) 0%, rgba(7, 8, 11, 0.72) 34%, rgba(7, 8, 11, 0) 58%); }
+.bloque--entradas[data-lado="izq"]::before { background: linear-gradient(90deg, rgba(7, 8, 11, 0.9) 0%, rgba(7, 8, 11, 0.72) 34%, rgba(7, 8, 11, 0) 58%); }
+/* Bloques centrados (función y cierre): arriba y compactos, para dejar libre el centro de la imagen */
+.bloque[data-lado="centro"] .titulo-cierre { font-size: clamp(52px, min(6.2vw, 10.5vh), 128px); margin-bottom: 16px; }
+.bloque[data-lado="centro"] .bloque__hora { margin-bottom: 8px !important; }
+.bloque[data-lado="centro"] .bloque__sub { margin: 0 0 12px !important; }
+.bloque[data-lado="centro"] .acciones { margin-top: 4px; }
+/* Cierre: más compacto, para que los botones queden sobre los tendidos del fondo y no sobre la arena */
+.bloque--cierre[data-lado="centro"] { padding-top: clamp(84px, 9vh, 120px); }
+.bloque--cierre[data-lado="centro"] .titulo-cierre { font-size: clamp(48px, min(5.2vw, 9vh), 108px); margin-bottom: 12px; }
+/* Ventanas bajas (portátiles): menos aire arriba y abajo para que el texto no suba hasta la cabecera */
+@media (min-width: 821px) and (max-height: 860px) {
+  .bloque { padding-top: 92px; padding-bottom: 168px; justify-content: safe center; }
+  .bloque[data-lado="der"] { padding-top: 92px; padding-bottom: 168px; }
+  .bloque--ancho { padding-bottom: 176px; }
+  .bloque .titulo { font-size: clamp(40px, min(4.4vw, 7.4vh), 88px); margin-bottom: 16px; }
+  .bloque__hora { margin-bottom: 8px !important; }
+  .puesto { padding-top: 5px; padding-bottom: 5px; }
+}
+/* Sombra en el texto corrido: se lee aunque el panel sea más ligero */
+.bloque p, .bloque li, .bloque dd, .bloque dt, .bloque .escenas div { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7); }
+.bloque .bloque__hora { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6); }
+/* Botón secundario sobre la imagen: con fondo, para que se lea sobre zonas con mucho detalle */
+.bloque .boton--fantasma { background: rgba(7, 8, 11, 0.6); }
+.bloque .boton--fantasma:hover { background: rgba(7, 8, 11, 0.8); }
 /* Bodoni sobre la imagen: algo más de peso y sombra para que no se pierdan los trazos finos */
 .bloque .titulo, .bloque .titulo-portada, .bloque .titulo-cierre {
   font-weight: 500;
@@ -314,7 +362,7 @@ body.cargando .reloj, body.cargando .rail { opacity: 0; }
 .portada__fecha { font: 400 clamp(22px, 1.5vw, 28px)/1.35 var(--serif) !important; color: var(--papel) !important; margin-bottom: 34px !important; }
 .acciones { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
 .acciones--centro { justify-content: center; }
-.desliza { font-size: 15px; color: var(--papel-3); display: inline-flex; align-items: center; gap: 12px; }
+.desliza { font-size: 15px; color: var(--papel-2); display: inline-flex; align-items: center; gap: 12px; }
 .desliza::after {
   content: ""; width: 1px; height: 34px; background: linear-gradient(var(--vela), transparent);
   animation: desliza 2.2s ease-in-out infinite;
@@ -364,33 +412,34 @@ body.sin-recorrido .bloque--portada > * { opacity: 1; transform: none; }
   padding: 16px 0 14px 22px; border-top: 1px solid var(--linea); position: relative;
 }
 .precio:last-child { border-bottom: 1px solid var(--linea); }
-.precio::before { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--zona); }
+/* Punto de color de la zona, a la altura del nombre */
+.precio__nombre::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 12px 0 -20px; vertical-align: middle; border-radius: 50%; background: var(--zona); }
 .precio__nombre { font-size: clamp(19px, 1.25vw, 24px); }
 .precio__cifra { font: 400 clamp(34px, 2.7vw, 54px)/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
 .nota { font-size: 18px !important; color: var(--papel-2) !important; max-width: 44ch !important; }
-.nota--suave { color: var(--papel-3) !important; }
+.nota--suave { color: var(--papel-2) !important; }
 .nota--aviso { color: var(--vela) !important; }
 
 /* Ficha (Ruta de las Ánimas) */
-.ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 18px 0 0; max-width: 520px; }
+.ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 18px 0 0; max-width: min(520px, 34vw); }
 .ficha div { padding: 14px 0; border-top: 1px solid var(--linea); }
 .ficha dt { font-size: 14px; color: var(--papel-3); margin-bottom: 4px; }
 .ficha dd { margin: 0; font: 400 clamp(22px, 1.6vw, 30px)/1.15 var(--serif); }
 
 /* Escenas de la función */
-.escenas { display: grid; gap: 14px; margin: 8px 0 22px; max-width: 480px; }
+.escenas { display: grid; gap: 14px; margin: 8px 0 22px; max-width: min(480px, 30vw); }
 .escenas div { font: italic 400 clamp(19px, 1.3vw, 24px)/1.3 var(--serif); color: var(--papel); padding-top: 12px; border-top: 1px solid var(--linea); }
 .escenas span { display: block; font: 400 14px/1.4 var(--sans); color: var(--papel-3); margin-bottom: 4px; }
 
 /* Puestos */
 .puestos {
   list-style: none; margin: 16px 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; max-width: 900px;
+  display: grid; grid-template-columns: minmax(0, 1fr); max-width: 400px;
   counter-reset: puesto;
 }
 .puesto {
   display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: baseline;
-  padding: 11px 0 10px; border-top: 1px solid var(--linea); counter-increment: puesto;
+  padding: 7px 0 6px; border-top: 1px solid var(--linea); counter-increment: puesto;
 }
 .puesto::before {
   content: counter(puesto); grid-row: span 2;
@@ -400,7 +449,7 @@ body.sin-recorrido .bloque--portada > * { opacity: 1; transform: none; }
 .puesto__sub { display: none; }
 
 /* Carta de la barra */
-.carta { list-style: none; margin: 10px 0 20px; padding: 0; max-width: 460px; }
+.carta { list-style: none; margin: 10px 0 20px; padding: 0; max-width: min(440px, 27vw); }
 .carta li { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; }
 .carta__nombre { font-size: clamp(18px, 1.2vw, 23px); }
 .carta__puntos { flex: 1; border-bottom: 1px dotted rgba(237, 228, 211, 0.35); transform: translateY(-5px); }
@@ -574,7 +623,7 @@ html[data-calidad="borrador"] .escena::after {
 @media (max-width: 1280px) {
   .bloque { padding-right: 48vw; }
   .bloque[data-lado="der"] { padding-left: 50vw; }
-  .bloque--ancho { padding-right: 34vw; }
+  .bloque--ancho { padding-right: 48vw; }
   .plan { grid-template-columns: repeat(3, 1fr); }
 }
 
@@ -587,6 +636,7 @@ html[data-calidad="borrador"] .escena::after {
   .rail { display: none; }
   .sobretitulo { top: auto; bottom: 28px; width: calc(100% - 40px); font-size: 19px; }
   .reloj { left: auto; right: 20px; top: 70px; bottom: auto; text-align: right; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9); }
+  .reloj { padding: 8px 12px 9px; border-radius: 10px; background: rgba(7, 8, 11, 0.55); }
   .reloj__dia { font-size: 12px; }
   .reloj__hora { font-size: 40px; }
   .reloj__tramo { font-size: 15px; margin-left: auto; }
@@ -595,7 +645,7 @@ html[data-calidad="borrador"] .escena::after {
     padding: 160px 22px 48px; justify-content: flex-end; text-align: left; align-items: stretch;
   }
   .bloque::before, .bloque[data-lado="der"]::before, .bloque[data-lado="centro"]::before {
-    background: linear-gradient(to top, rgba(7, 8, 11, 0.94) 0%, rgba(7, 8, 11, 0.8) 45%, rgba(7, 8, 11, 0) 78%);
+    background: linear-gradient(to top, rgba(7, 8, 11, 0.95) 0%, rgba(7, 8, 11, 0.86) 48%, rgba(7, 8, 11, 0.5) 62%, rgba(7, 8, 11, 0) 80%);
   }
   .bloque p { max-width: none; font-size: 17px; }
   .bloque[data-lado="centro"] p { margin-left: 0; }
@@ -603,11 +653,21 @@ html[data-calidad="borrador"] .escena::after {
   .titulo { font-size: 40px; margin-bottom: 16px; }
   .titulo-portada { font-size: 74px; margin-bottom: 22px; }
   .titulo-cierre { font-size: 52px; }
+  /* Obra y barras: textos largos; título algo menor para que empiecen más abajo */
+  .bloque[data-id="obra"] .titulo, .bloque[data-id="barras"] .titulo { font-size: 34px; margin-bottom: 12px; }
   .bloque__lead { font-size: 19px !important; }
   .desliza { display: none; }
   .precio { padding: 10px 0 9px 20px; }
   .precio__cifra { font-size: 32px; }
-  .puestos { grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .puestos { grid-template-columns: 1fr 1fr; gap: 0 14px; max-width: none; }
+  .escenas, .carta, .ficha { max-width: none; }
+  .escenas { gap: 8px; margin-bottom: 14px; }
+  .escenas div { padding-top: 8px; }
+  .ficha div { padding: 9px 0; }
+  .carta li { padding: 5px 0; }
+  .nota { font-size: 16px !important; }
+  .verso { padding: 0 18px; }
+  .verso p { font-size: 25px; text-wrap: balance; }
   .puesto { grid-template-columns: 22px 1fr; padding: 7px 0; }
   .puesto::before { font-size: 16px; }
   .puesto__nombre { font-size: 14px; line-height: 1.25; }

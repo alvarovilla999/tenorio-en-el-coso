@@ -6,9 +6,10 @@
 <title>Tenorio en el Coso | Don Juan Tenorio en la Plaza de Toros de Valladolid</title>
 <meta name="description" content="Don Juan Tenorio, de José Zorrilla, en el centro del ruedo de la Plaza de Toros de Valladolid. Sábado 30 de octubre de 2027. Trabajo académico: el evento no es real.">
 <meta name="theme-color" content="#0b0c10">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c10'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23e0a94f' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23e0a94f'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/bodoni-moda-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilo.css?v=c4b6d55e">
+<link rel="stylesheet" href="css/estilo.css?v=dd8cbc85">
 </head>
 <body class="cargando">
 
@@ -64,7 +65,7 @@
   <div class="capas" id="capas">
 
     <!-- Tramo 1, parada 1: portada -->
-    <article class="bloque bloque--portada" data-tramo="1" data-parada="inicio" data-pausa="1.6" data-lado="izq" id="inicio">
+    <article class="bloque bloque--portada" data-tramo="1" data-parada="inicio" data-pausa="0.9" data-lado="izq" id="inicio">
       <p class="bloque__pre">José Zorrilla, 210.º aniversario</p>
       <h1 class="titulo-portada">Tenorio<br><i>en el</i> Coso</h1>
       <p class="bloque__lead"><em>Don Juan Tenorio</em>, en el centro del ruedo de la Plaza de Toros de Valladolid.</p>
@@ -76,7 +77,7 @@
     </article>
 
     <!-- Tramo 1, parada 2: entradas -->
-    <article class="bloque bloque--entradas" data-tramo="1" data-parada="0" data-lado="der">
+    <article class="bloque bloque--entradas" data-tramo="1" data-parada="0" data-id="entradas" data-pausa="0.7" data-lado="der">
       <h2 class="titulo">Tres zonas,<br>una sola función</h2>
       <ul class="precios" id="preciosRecorrido"></ul>
       <p class="nota">IVA incluido. A la venta desde el <span data-dato="ventaDesde">6 de septiembre de 2027</span>.</p>
@@ -84,7 +85,7 @@
     </article>
 
     <!-- Tramo 2: acceso y túnel -->
-    <article class="bloque" data-tramo="2" data-parada="0" data-lado="izq">
+    <article class="bloque bloque--estrecho" data-tramo="2" data-parada="0" data-id="acceso" data-lado="izq">
       <p class="bloque__hora">Acceso</p>
       <h2 class="titulo">Se entra por<br>la calle Coso</h2>
       <p>El control de entradas está en el acceso principal. Desde ahí se sube a los tendidos. Al acabar la función, el túnel de cuadrillas baja al ruedo.</p>
@@ -92,7 +93,7 @@
     </article>
 
     <!-- Tramo 3: Ruta de las Ánimas -->
-    <article class="bloque" data-tramo="3" data-parada="0" data-lado="der">
+    <article class="bloque" data-tramo="3" data-parada="0" data-id="animas" data-pausa="0.7" data-lado="izq">
       <p class="bloque__hora">10:00</p>
       <h2 class="titulo">Ruta de las Ánimas</h2>
       <p>Una visita guiada y teatralizada de media hora por corrales, chiqueros y callejón, de la mano de los Amigos del Teatro de Valladolid.</p>
@@ -105,14 +106,14 @@
     </article>
 
     <!-- Tramo 4: apertura de puertas y atardecer -->
-    <article class="bloque" data-tramo="4" data-parada="0" data-lado="izq">
+    <article class="bloque" data-tramo="4" data-parada="0" data-id="puertas" data-lado="izq">
       <p class="bloque__hora">17:30</p>
       <h2 class="titulo">Se abren<br>las puertas</h2>
       <p>El escenario ocupa el centro del ruedo y se ve desde todas las localidades a la venta. Los decorados llegan del Teatro Zorrilla, adaptados para verse en redondo.</p>
     </article>
 
     <!-- Tramo 5, parada 1: la función -->
-    <article class="bloque bloque--centro bloque--funcion" data-tramo="5" data-parada="0" data-pausa="1.6" data-lado="centro">
+    <article class="bloque bloque--centro bloque--funcion" data-tramo="5" data-parada="0" data-id="funcion" data-pausa="0.9" data-lado="centro">
       <p class="bloque__hora">18:30</p>
       <h2 class="titulo-cierre">Don Juan <i>Tenorio</i></h2>
       <p class="bloque__sub">de José Zorrilla</p>
@@ -120,7 +121,7 @@
     </article>
 
     <!-- Tramo 5, parada 2: la obra -->
-    <article class="bloque" data-tramo="5" data-parada="1" data-lado="izq">
+    <article class="bloque" data-tramo="5" data-parada="1" data-id="obra" data-pausa="0.7" data-lado="izq">
       <p class="bloque__hora">De 18:30 a 21:00</p>
       <h2 class="titulo">Dos partes,<br>un descanso</h2>
       <p>Los Amigos del Teatro de Valladolid representan el drama en verso, con un descanso de 20 minutos. Zorrilla nació en Valladolid en 1817.</p>
@@ -138,24 +139,33 @@
       <p>En quince minutos, el ruedo cambia de función.</p>
     </article>
 
-    <!-- Tramo 7, parada 1: puestos -->
-    <article class="bloque bloque--ancho" data-tramo="7" data-parada="0" data-lado="izq">
+    <!-- Tramo 7, parada 1: puestos.
+         Las paradas pueden ir unidas por data-id a las del manifiesto
+         ({"imagen": N, "id": "puestos"}); si no, van por orden (data-parada). -->
+    <article class="bloque bloque--ancho" data-tramo="7" data-parada="0" data-id="puestos" data-pausa="0.7" data-lado="izq">
       <p class="bloque__hora">21:15</p>
       <h2 class="titulo">Gastronomía y música</h2>
-      <p>Diez food trucks con productos de Tierra de Sabor y Alimentos de Valladolid. Música en directo y DJ sobre el mismo escenario, hasta la 01:00.</p>
+      <p>Diez food trucks con productos de Tierra de Sabor y Alimentos de Valladolid.</p>
       <ol class="puestos" id="puestosRecorrido"></ol>
     </article>
 
     <!-- Tramo 7, parada 2: barras y carta -->
-    <article class="bloque" data-tramo="7" data-parada="1" data-lado="der">
+    <article class="bloque" data-tramo="7" data-parada="1" data-id="barras" data-pausa="0.7" data-lado="izq">
       <h2 class="titulo">Las barras</h2>
       <p data-dato="barras.texto"></p>
       <ul class="carta" id="cartaBarra"></ul>
       <p class="nota nota--suave">Precios orientativos. <span data-dato="barras.vaso"></span></p>
     </article>
 
+    <!-- Tramo 7, parada 3: música y DJ -->
+    <article class="bloque" data-tramo="7" data-parada="2" data-id="dj" data-lado="der">
+      <p class="bloque__hora">De 21:15 a 01:00</p>
+      <h2 class="titulo">Música y DJ</h2>
+      <p>Música en directo y DJ sobre el mismo escenario de la función, en el centro del ruedo.</p>
+    </article>
+
     <!-- Tramo 8: subida final -->
-    <article class="bloque bloque--cierre" data-tramo="8" data-parada="0" data-pausa="1.6" data-lado="centro">
+    <article class="bloque bloque--cierre" data-tramo="8" data-parada="0" data-id="cierre" data-pausa="0.9" data-lado="centro">
       <p class="bloque__hora">01:00</p>
       <h2 class="titulo-cierre">Hasta la una,<br><i>la plaza encendida</i></h2>
       <div class="acciones acciones--centro">
@@ -326,12 +336,12 @@
   </form>
 </dialog>
 
-<script src="js/datos.js?v=c4b6d55e"></script>
+<script src="js/datos.js?v=dd8cbc85"></script>
 <script src="js/vendor/gsap.min.js"></script>
 <script src="js/vendor/ScrollTrigger.min.js"></script>
 <script src="js/vendor/ScrollToPlugin.min.js"></script>
 <script src="js/vendor/lenis.min.js"></script>
-<script src="js/contenido.js?v=c4b6d55e"></script>
-<script src="js/recorrido.js?v=c4b6d55e"></script>
+<script src="js/contenido.js?v=dd8cbc85"></script>
+<script src="js/recorrido.js?v=dd8cbc85"></script>
 </body>
 </html>

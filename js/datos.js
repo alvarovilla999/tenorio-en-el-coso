@@ -29,7 +29,7 @@ window.TENORIO = {
   entradas: [
     { id: "sol",        nombre: "Sol",          precio: 13.20, cuota: 0.40, color: "#e0a94f" },
     { id: "solsombra",  nombre: "Sol y sombra", precio: 19.80, cuota: 0.35, color: "#b8653a" },
-    { id: "sombra",     nombre: "Sombra",       precio: 26.40, cuota: 0.25, color: "#3d4a63" }
+    { id: "sombra",     nombre: "Sombra",       precio: 26.40, cuota: 0.25, color: "#7d90b4" }
   ],
   ivaIncluido: true,
   ventaDesde: "6 de septiembre de 2027",

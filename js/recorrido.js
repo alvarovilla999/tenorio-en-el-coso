@@ -16,15 +16,15 @@
   var AJUSTES = {
     pantallasMovimiento: 15,   // pantallas de scroll para recorrer todas las imágenes
     minimoPorTramo: 1.1,       // pantallas mínimas por tramo
-    pausa: 0.95,               // pantallas que dura cada parada (un bloque puede pedir otra con data-pausa)
-    pausaOscuro: 1.9,          // pantallas que dura el oscuro de la función
-    fundido: 0.32,             // pantallas que tarda un texto en aparecer o irse
+    pausa: 0.5,                // pantallas que dura cada parada (un bloque puede pedir otra con data-pausa)
+    pausaOscuro: 1.2,          // pantallas que dura el oscuro de la función
+    fundido: 0.22,             // pantallas que tarda un texto en aparecer o irse
     horaFinal: "01:00",        // hora al final del recorrido
-    cargasSimultaneas: 6,
+    cargasSimultaneas: 6,      // descargas a la vez
     ventanaDelante: 28,        // imágenes descomprimidas por delante de la actual
     ventanaAtras: 10,          // y por detrás
     margenLiberar: 16,         // se liberan las que quedan más lejos que esto
-    decodSimultaneas: 3,
+    decodSimultaneas: 4,       // imágenes que se descomprimen a la vez
     rutas: ["assets/frames/", "assets/frames_ejemplo/"],
     // En pantallas pequeñas (móvil) se cargan las mismas imágenes a 1280x720
     movil: { ruta: "assets/frames_movil/", resolucion: [1280, 720] }
@@ -121,11 +121,22 @@
       var id = String(t.id || t.carpeta || ("t" + (k + 1)));
       var num = parseInt((/^t(\d+)/i.exec(id) || [0, k + 1])[1], 10);
       var n = parseInt(t.imagenes || t.n_imagenes || t.num_imagenes || t.frames || t.n || 0, 10);
-      var par = (t.paradas || []).map(Number).filter(function (p) { return p >= 1 && p <= n; });
+      // Cada parada puede ser un número de imagen (1..n) o un objeto
+      // { "imagen": 150, "id": "barras", "lado": "der" }: el id la une al bloque
+      // de texto con data-id igual, y el lado (izq, der o centro) coloca su texto.
+      var info = {};
+      var par = (t.paradas || []).map(function (p) {
+        if (p && typeof p === "object") {
+          var f = Math.round(+(p.imagen != null ? p.imagen : p.fotograma != null ? p.fotograma : p.f != null ? p.f : p.n));
+          if (f >= 1 && f <= n) info[f] = { id: String(p.id || p.bloque || p.nombre || ""), lado: String(p.lado || "") };
+          return f;
+        }
+        return Math.round(+p);
+      }).filter(function (p) { return p >= 1 && p <= n; });
       par = par.filter(function (p, i) { return par.indexOf(p) === i; }).sort(function (a, b) { return a - b; });
       var osc = t.oscuro && t.oscuro.length === 2 ? [Math.max(1, +t.oscuro[0]), Math.min(n, +t.oscuro[1])] : null;
       return {
-        id: id, num: num, n: n, paradas: par, oscuro: osc,
+        id: id, num: num, n: n, paradas: par, info: info, oscuro: osc,
         titulo: (D.nombresTramos && D.nombresTramos["t" + num]) || t.titulo || t.título || id,
         frase: t.frase || "",
         hora: minutos(D.horasTramos && D.horasTramos["t" + num]) != null ? minutos(D.horasTramos["t" + num])
@@ -148,26 +159,44 @@
     var bloques = $$(".bloque");
     var u = 0;
 
+    // Bloques unidos por id a una parada del manifiesto (pueden cambiar de tramo)
+    var porId = {};
+    M.tramos.forEach(function (T) {
+      Object.keys(T.info).forEach(function (f) { if (T.info[f].id) porId[T.info[f].id] = { num: T.num, f: +f, lado: T.info[f].lado }; });
+    });
+    bloques.forEach(function (b) {
+      var id = b.getAttribute("data-id"), m = id && porId[id];
+      b._union = m && b.hasAttribute("data-parada") && b.getAttribute("data-parada") !== "inicio" ? m : null;
+      b._tramo = b._union ? b._union.num : +b.getAttribute("data-tramo");
+      if (b._union && /^(izq|der|centro)$/.test(b._union.lado)) b.setAttribute("data-lado", b._union.lado);
+    });
+
     M.tramos.forEach(function (T, ti) {
-      // ¿Cuántas paradas pide el contenido de este tramo? Si el manifiesto trae menos, se añaden.
-      var pedidas = 0, inicio = false;
-      bloques.forEach(function (b) {
-        if (+b.getAttribute("data-tramo") !== T.num || !b.hasAttribute("data-parada")) return;
-        var v = b.getAttribute("data-parada");
-        if (v === "inicio") inicio = true;
-        else pedidas = Math.max(pedidas, +v + 1);
-      });
       var enOscuro = function (p) { return T.oscuro && p >= T.oscuro[0] && p <= T.oscuro[1]; };
-      var par = T.paradas.filter(function (p) { return !enOscuro(p) && !(inicio && p === 1); });
-      for (var k = par.length; k < pedidas; k++) {
-        var cand = Math.round(1 + (T.n - 1) * (k + 1) / (pedidas + 1)), intentos = 0;
-        while ((par.indexOf(cand) >= 0 || enOscuro(cand) || (inicio && cand === 1)) && intentos++ < T.n) cand = cand % T.n + 1;
-        par.push(cand);
+      var inicio = bloques.some(function (b) { return b._tramo === T.num && b.getAttribute("data-parada") === "inicio"; });
+      // Bloques que van por id y bloques que van por orden (data-parada 0, 1, 2...)
+      var unidos = bloques.filter(function (b) { return b._union && b._union.num === T.num; });
+      var enOrden = bloques.filter(function (b) {
+        var v = b.getAttribute("data-parada");
+        return !b._union && b._tramo === T.num && v !== null && v !== "inicio";
+      }).sort(function (a, b) { return +a.getAttribute("data-parada") - +b.getAttribute("data-parada"); });
+      var fUnidos = unidos.map(function (b) { return b._union.f; });
+      var libres = T.paradas.filter(function (p) { return !enOscuro(p) && !(inicio && p === 1) && fUnidos.indexOf(p) < 0; });
+      // Si el manifiesto trae menos paradas que textos, se reparten las que faltan
+      var ocupadas = libres.concat(fUnidos);
+      for (var k = libres.length; k < enOrden.length; k++) {
+        var cand = Math.round(1 + (T.n - 1) * (k + 1) / (enOrden.length + 1)), intentos = 0;
+        while ((ocupadas.indexOf(cand) >= 0 || enOscuro(cand) || (inicio && cand === 1)) && intentos++ < T.n) cand = cand % T.n + 1;
+        libres.push(cand); ocupadas.push(cand);
       }
-      par.sort(function (a, b) { return a - b; });
+      libres.sort(function (a, b) { return a - b; });
+      var bloqueDe = {};
+      enOrden.forEach(function (b, k) { bloqueDe[libres[k]] = b; });
+      unidos.forEach(function (b) { bloqueDe[b._union.f] = b; });
+      var par = libres.concat(fUnidos).filter(function (p, i, l) { return l.indexOf(p) === i; }).sort(function (a, b) { return a - b; });
       T.inicio = inicio;
-      var durPausa = function (j) {
-        var b = bloques.filter(function (b) { return +b.getAttribute("data-tramo") === T.num && b.getAttribute("data-parada") === String(j); })[0];
+      var bloqueInicio = bloques.filter(function (b) { return b._tramo === T.num && b.getAttribute("data-parada") === "inicio"; })[0];
+      var durPausa = function (b) {
         var v = b && parseFloat(b.getAttribute("data-pausa"));
         return v > 0 ? v : AJUSTES.pausa;
       };
@@ -176,8 +205,8 @@
       var u0 = u, f = 1;
       puntos.push({ u: u, t: ti, f: 1 });
 
-      var eventos = par.map(function (p, j) { return { f: p, tipo: "parada", j: j }; });
-      if (inicio) eventos.push({ f: 1, tipo: "parada", j: "inicio" });
+      var eventos = par.map(function (p, j) { return { f: p, tipo: "parada", j: j, b: bloqueDe[p] }; });
+      if (inicio) eventos.push({ f: 1, tipo: "parada", j: "inicio", b: bloqueInicio });
       if (T.oscuro) eventos.push({ f: T.oscuro[0], tipo: "oscuro", fin: T.oscuro[1] });
       eventos.sort(function (a, b) { return a.f - b.f || (a.j === "inicio" ? -1 : b.j === "inicio" ? 1 : 0) || (a.tipo === "oscuro" ? 1 : -1); });
 
@@ -186,8 +215,8 @@
         u += (ev.f - f) * r; f = ev.f;
         puntos.push({ u: u, t: ti, f: f });
         if (ev.tipo === "parada") {
-          var dp = durPausa(ev.j);
-          pausas.push({ t: ti, num: T.num, j: ev.j, u0: u, u1: u + dp, f: f });
+          var dp = durPausa(ev.b);
+          pausas.push({ t: ti, num: T.num, j: ev.j, u0: u, u1: u + dp, f: f, b: ev.b || null });
           u += dp;
           puntos.push({ u: u, t: ti, f: f });
         } else {
@@ -203,14 +232,11 @@
 
     // Bloques de texto -> ventana de visibilidad
     var vis = bloques.map(function (b) {
-      var num = +b.getAttribute("data-tramo");
+      var num = b._tramo;
       var ti = M.tramos.findIndex(function (T) { return T.num === num; });
       if (ti < 0) return { el: b, u0: -9, u1: -9 };
       if (b.hasAttribute("data-parada")) {
-        var v = b.getAttribute("data-parada");
-        var p = v === "inicio"
-          ? pausas.filter(function (q) { return q.t === ti && q.j === "inicio"; })[0]
-          : pausas.filter(function (q) { return q.t === ti && q.j !== "inicio"; })[+v];
+        var p = pausas.filter(function (q) { return q.b === b; })[0];
         if (p) return { el: b, u0: p.u0, u1: p.u1, pausa: p };
       }
       var tu = tramosU[ti], L = tu.u1 - tu.u0;
@@ -443,10 +469,24 @@
     }
     return -1;
   }
+  var fundidoMovil = null;
   function pintar(fuente, iw, ih) {
     var cw = lienzo.width, ch = lienzo.height;
-    var s = Math.max(cw / iw, ch / ih), w = iw * s, h = ih * s;
-    ctx.drawImage(fuente, (cw - w) / 2, (ch - h) / 2, w, h);
+    // Móvil en vertical: la imagen ocupa la parte de arriba (se ve más ancha y el
+    // centro de la escena queda por encima de los textos, que van abajo).
+    var vertical = ch > cw * 1.15;
+    var s = vertical ? Math.max(cw / iw, ch * 0.72 / ih) : Math.max(cw / iw, ch / ih), w = iw * s, h = ih * s;
+    if (!vertical) { ctx.drawImage(fuente, (cw - w) / 2, (ch - h) / 2, w, h); return; }
+    ctx.fillStyle = "#08090c";
+    ctx.fillRect(0, h - 2, cw, ch - h + 2);
+    ctx.drawImage(fuente, (cw - w) / 2, 0, w, h);
+    if (!fundidoMovil || fundidoMovil.h !== h) {
+      var gr = ctx.createLinearGradient(0, h * 0.78, 0, h);
+      gr.addColorStop(0, "rgba(8, 9, 12, 0)"); gr.addColorStop(1, "rgba(8, 9, 12, 1)");
+      fundidoMovil = { h: h, g: gr };
+    }
+    ctx.fillStyle = fundidoMovil.g;
+    ctx.fillRect(0, h * 0.78, cw, h * 0.22 + 1);
   }
   function dibujar() {
     pendiente = false;
