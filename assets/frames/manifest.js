@@ -6,7 +6,7 @@ window.__MANIFIESTO__ = {
  ],
  "formato": "webp",
  "fps_referencia": 24,
- "generado": "2026-12-21T11:29",
+ "generado": "2026-12-21T14:35",
  "nota": "Cada tramo va del primer al último fotograma, ambos incluidos: la última imagen de un tramo es igual a la primera del siguiente. 'paradas' son números de imagen dentro del tramo (desde 1) u objetos {imagen, id, lado}: la imagen exacta de la parada y el data-id del bloque de texto de la web.",
  "movil": "assets/frames_movil/ (mismos nombres, 1280x720)",
  "tramos": [
@@ -54,7 +54,7 @@ window.__MANIFIESTO__ = {
    "imagenes": 131,
    "paradas": [
     {
-     "imagen": 131,
+     "imagen": 115,
      "id": "animas"
     }
    ],
