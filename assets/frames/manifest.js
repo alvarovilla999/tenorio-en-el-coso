@@ -6,7 +6,7 @@ window.__MANIFIESTO__ = {
  ],
  "formato": "webp",
  "fps_referencia": 24,
- "generado": "2026-12-21T14:35",
+ "generado": "2026-12-22T13:28",
  "nota": "Cada tramo va del primer al último fotograma, ambos incluidos: la última imagen de un tramo es igual a la primera del siguiente. 'paradas' son números de imagen dentro del tramo (desde 1) u objetos {imagen, id, lado}: la imagen exacta de la parada y el data-id del bloque de texto de la web.",
  "movil": "assets/frames_movil/ (mismos nombres, 1280x720)",
  "tramos": [
@@ -15,17 +15,17 @@ window.__MANIFIESTO__ = {
    "carpeta": "assets/frames/t1_llegada",
    "titulo": "Llegada a la plaza",
    "hora": null,
-   "imagenes": 131,
+   "imagenes": 130,
    "paradas": [
     {
-     "imagen": 79,
+     "imagen": 95,
      "id": "entradas"
     }
    ],
    "frase": "Sábado 30 de octubre de 2027. La Plaza de Toros de Valladolid se convierte en teatro.",
    "fotogramas_animacion": [
     1,
-    131
+    130
    ]
   },
   {
@@ -33,17 +33,17 @@ window.__MANIFIESTO__ = {
    "carpeta": "assets/frames/t2_acceso",
    "titulo": "Acceso principal",
    "hora": "10:00",
-   "imagenes": 141,
+   "imagenes": 171,
    "paradas": [
     {
-     "imagen": 35,
+     "imagen": 76,
      "id": "acceso"
     }
    ],
    "frase": "El público entra por la puerta principal, pasa el control y sale al ruedo.",
    "fotogramas_animacion": [
-    131,
-    271
+    130,
+    300
    ]
   },
   {
@@ -54,14 +54,14 @@ window.__MANIFIESTO__ = {
    "imagenes": 131,
    "paradas": [
     {
-     "imagen": 115,
+     "imagen": 101,
      "id": "animas"
     }
    ],
    "frase": "Visitas guiadas teatralizadas por corrales, chiqueros y callejón. Los faroles salen por la puerta de toriles.",
    "fotogramas_animacion": [
-    271,
-    401
+    300,
+    430
    ]
   },
   {
@@ -69,17 +69,17 @@ window.__MANIFIESTO__ = {
    "carpeta": "assets/frames/t4_atardecer",
    "titulo": "Cae la tarde",
    "hora": "18:00",
-   "imagenes": 171,
+   "imagenes": 161,
    "paradas": [
     {
-     "imagen": 115,
+     "imagen": 111,
      "id": "puertas"
     }
    ],
    "frase": "Se monta el panteón de Don Juan Tenorio mientras el sol se pone.",
    "fotogramas_animacion": [
-    401,
-    571
+    430,
+    590
    ]
   },
   {
@@ -87,25 +87,21 @@ window.__MANIFIESTO__ = {
    "carpeta": "assets/frames/t5_funcion",
    "titulo": "Don Juan Tenorio",
    "hora": "18:30",
-   "imagenes": 161,
+   "imagenes": 156,
    "paradas": [
     {
-     "imagen": 52,
+     "imagen": 51,
      "id": "funcion"
     },
     {
-     "imagen": 108,
+     "imagen": 126,
      "id": "obra"
     }
    ],
    "frase": "La función: el panteón brilla con los focos del truss y la plaza queda en penumbra.",
    "fotogramas_animacion": [
-    571,
-    731
-   ],
-   "oscuro": [
-    81,
-    100
+    590,
+    745
    ]
   },
   {
@@ -113,12 +109,12 @@ window.__MANIFIESTO__ = {
    "carpeta": "assets/frames/t6_noche",
    "titulo": "Cambio a la noche",
    "hora": "21:00",
-   "imagenes": 126,
+   "imagenes": 106,
    "paradas": [],
    "frase": "Oscuro: se desmonta el decorado y el escenario se prepara para la música.",
    "fotogramas_animacion": [
-    731,
-    856
+    745,
+    850
    ]
   },
   {
@@ -126,27 +122,27 @@ window.__MANIFIESTO__ = {
    "carpeta": "assets/frames/t7_gastronomia",
    "titulo": "Gastronomía y música",
    "hora": "21:15",
-   "imagenes": 216,
+   "imagenes": 241,
    "paradas": [
     {
-     "imagen": 45,
+     "imagen": 51,
      "id": "puestos"
     },
     {
-     "imagen": 145,
+     "imagen": 126,
      "id": "barras",
      "lado": "izq"
     },
     {
-     "imagen": 210,
+     "imagen": 226,
      "id": "dj",
      "lado": "der"
     }
    ],
    "frase": "Food trucks, barras y guirnaldas sobre el ruedo; en el escenario, banda y DJ.",
    "fotogramas_animacion": [
-    856,
-    1071
+    850,
+    1090
    ]
   },
   {
@@ -154,17 +150,17 @@ window.__MANIFIESTO__ = {
    "carpeta": "assets/frames/t8_subida",
    "titulo": "La plaza iluminada",
    "hora": null,
-   "imagenes": 121,
+   "imagenes": 71,
    "paradas": [
     {
-     "imagen": 121,
+     "imagen": 71,
      "id": "cierre"
     }
    ],
    "frase": "Tenorio en el Coso. Un día entero de teatro, gastronomía y música.",
    "fotogramas_animacion": [
-    1071,
-    1191
+    1090,
+    1160
    ]
   }
  ]
