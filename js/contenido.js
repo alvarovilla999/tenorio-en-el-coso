@@ -6,6 +6,8 @@
   if (!D) return;
 
   var euro = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+  /* Entradas: sin decimales si el importe es redondo (18 €, 19,50 €) */
+  function importe(v) { return euro.format(v).replace(/,00(?=\D*$)/, ""); }
   function $(s, c) { return (c || document).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
   function dato(ruta) {
@@ -26,7 +28,7 @@
 
   /* Precio mínimo */
   var min = Math.min.apply(null, D.entradas.map(function (e) { return e.precio; }));
-  $$("[data-precio-min]").forEach(function (n) { n.textContent = euro.format(min); });
+  $$("[data-precio-min]").forEach(function (n) { n.textContent = importe(min); });
 
   /* Precios en el recorrido */
   var ulP = $("#preciosRecorrido");
@@ -34,7 +36,7 @@
     var li = el("li", "precio");
     li.style.setProperty("--zona", e.color);
     li.appendChild(el("span", "precio__nombre", e.nombre));
-    li.appendChild(el("span", "precio__cifra", euro.format(e.precio)));
+    li.appendChild(el("span", "precio__cifra", importe(e.precio)));
     ulP.appendChild(li);
   });
 
@@ -44,19 +46,18 @@
     var li = el("li", "puesto");
     li.style.setProperty("--color", p.color);
     li.appendChild(el("span", "puesto__nombre", p.nombre));
-    li.appendChild(el("span", "puesto__sub", p.carta && p.carta.length ? p.carta.join(", ") : p.sub));
+    li.appendChild(el("span", "puesto__sub", p.sub));
     olP.appendChild(li);
   });
 
   /* Carta de la barra */
-  var ulC = $("#cartaBarra");
-  if (ulC) D.barras.carta.forEach(function (c) {
+  $$("#cartaBarra, #cartaCena").forEach(function (ulC) { D.barras.carta.forEach(function (c) {
     var li = el("li");
     li.appendChild(el("span", "carta__nombre", c.nombre));
     li.appendChild(el("span", "carta__puntos"));
-    li.appendChild(el("span", "carta__precio", euro.format(c.precio)));
+    li.appendChild(el("span", "carta__precio", importe(c.precio)));
     ulC.appendChild(li);
-  });
+  }); });
 
   /* Accesibilidad */
   var ulA = $("#listaAccesible");
@@ -84,16 +85,11 @@
     for (var k in at) e.setAttribute(k, at[k]);
     return e;
   }
-  function arco(r0, r1, a0, a1) {
-    // a0, a1 en grados (0 = este, sentido horario en pantalla)
-    var rad = Math.PI / 180, g = a1 - a0 > 180 ? 1 : 0;
-    var p = function (r, a) { return [(r * Math.cos(a * rad)).toFixed(2), (r * Math.sin(a * rad)).toFixed(2)]; };
-    // Borde exterior poligonal (la plaza tiene 50 lados) e interior redondo (el ruedo)
-    var lado = 360 / 50, ext = [p(r1, a0)];
-    for (var v = Math.ceil(a0 / lado) * lado; v < a1; v += lado) if (v > a0) ext.push(p(r1 / Math.cos(Math.PI / 50), v));
-    ext.push(p(r1, a1));
-    var C = p(r0, a1), E = p(r0, a0);
-    return "M" + ext.join(" L") + " L" + C + " A" + r0 + "," + r0 + " 0 " + g + " 0 " + E + "Z";
+  function anillo(r0, r1) {
+    // Anillo entero: borde exterior de 50 lados (como la fachada) y hueco redondo
+    var R = r1 / Math.cos(Math.PI / 50), ext = [];
+    for (var i = 0; i < 50; i++) ext.push((R * Math.cos(i * Math.PI / 25)).toFixed(2) + "," + (R * Math.sin(i * Math.PI / 25)).toFixed(2));
+    return "M" + ext.join(" L") + "Z M" + r0 + ",0 A" + r0 + "," + r0 + " 0 1 0 " + (-r0) + ",0 A" + r0 + "," + r0 + " 0 1 0 " + r0 + ",0Z";
   }
   var sectores = {};
   if (svg) {
@@ -104,44 +100,39 @@
       pts.push((104 * Math.cos(a)).toFixed(2) + "," + (104 * Math.sin(a)).toFixed(2));
     }
     svg.appendChild(svgEl("polygon", { points: pts.join(" "), class: "plano__fachada" }));
-    // Sectores: la sombra al oeste (izquierda), el sol al este (derecha) y sol y sombra entre medias.
-    var orden = ["sombra", "solsombra", "sol", "solsombra"];
-    var porId = {};
-    D.entradas.forEach(function (e) { porId[e.id] = e; });
-    var cs = porId.solsombra ? porId.solsombra.cuota / 2 : 0;
-    var tramos = [
-      { id: "sombra", ang: (porId.sombra ? porId.sombra.cuota : 0.25) * 360 },
-      { id: "solsombra", ang: cs * 360 },
-      { id: "sol", ang: (porId.sol ? porId.sol.cuota : 0.4) * 360 },
-      { id: "solsombra", ang: cs * 360 }
-    ];
-    var ini = 180 - tramos[0].ang / 2; // sombra centrada al oeste
-    tramos.forEach(function (t, k) {
-      var z = porId[t.id];
-      if (!z || t.ang <= 0) return;
-      var g = svgEl("path", { d: arco(52, 96, ini + 0.8, ini + t.ang - 0.8), class: "plano__sector", fill: z.color, "data-zona": t.id });
-      var tt = svgEl("title", {}); tt.textContent = z.nombre + ", " + euro.format(z.precio);
+    // Zonas en tres anillos, con las proporciones de la vista cenital del recorrido:
+    // tendido bajo junto al ruedo, tendido alto detrás y grada bajo la cubierta.
+    D.entradas.forEach(function (z) {
+      var g = svgEl("path", { d: anillo(z.anillo[0], z.anillo[1]), "fill-rule": "evenodd", class: "plano__sector", fill: z.color, "data-zona": z.id });
+      var tt = svgEl("title", {}); tt.textContent = z.nombre + ", " + importe(z.precio);
       g.appendChild(tt);
       svg.appendChild(g);
-      (sectores[t.id] = sectores[t.id] || []).push(g);
-      ini += t.ang;
+      sectores[z.id] = [g];
     });
+    // Escaleras de los tendidos
+    var tendidos = D.entradas.filter(function (z) { return z.id !== "grada"; });
+    var r0 = Math.min.apply(null, tendidos.map(function (z) { return z.anillo[0]; }));
+    var r1 = Math.max.apply(null, tendidos.map(function (z) { return z.anillo[1]; }));
+    for (var k = 0; k < 20; k++) {
+      var b = (k + 0.5) * Math.PI / 10, c = Math.cos(b), s = Math.sin(b);
+      svg.appendChild(svgEl("line", { x1: (r0 * c).toFixed(2), y1: (r0 * s).toFixed(2), x2: (r1 * c).toFixed(2), y2: (r1 * s).toFixed(2), class: "plano__escalera" }));
+    }
     // Callejón y ruedo
-    svg.appendChild(svgEl("circle", { r: 50, class: "plano__callejon" }));
-    svg.appendChild(svgEl("circle", { r: 46, class: "plano__ruedo" }));
-    // Escenario central con pasarela
-    svg.appendChild(svgEl("rect", { x: -46, y: -2.2, width: 34, height: 4.4, class: "plano__pasarela" }));
-    svg.appendChild(svgEl("circle", { r: 12, class: "plano__escenario" }));
-    var tx = svgEl("text", { y: 3.4, class: "plano__texto" }); tx.textContent = "Escenario";
+    svg.appendChild(svgEl("circle", { r: 56.4, class: "plano__callejon" }));
+    svg.appendChild(svgEl("circle", { r: 52, class: "plano__ruedo" }));
+    // Escenario central con pasarela, hacia el mismo lado que en el recorrido
+    svg.appendChild(svgEl("rect", { x: -53, y: -1.6, width: 41, height: 3.2, class: "plano__pasarela" }));
+    svg.appendChild(svgEl("circle", { r: 14, class: "plano__escenario" }));
+    var tx = svgEl("text", { y: 1.8, class: "plano__texto" }); tx.textContent = "Escenario";
     svg.appendChild(tx);
-    // Rótulos de zona
-    [["Sombra", -74, 0], ["Sol", 74, 0]].forEach(function (r) {
-      var t = svgEl("text", { x: r[1], y: r[2] + 3, class: "plano__zona" }); t.textContent = r[0];
-      svg.appendChild(t);
+    // Rótulos de zona, siguiendo la curva de cada anillo
+    D.entradas.forEach(function (z) {
+      var r = (z.anillo[0] + z.anillo[1]) / 2 - 2.6, id = "curva-" + z.id;
+      svg.appendChild(svgEl("path", { id: id, d: "M" + (-r) + ",0 A" + r + "," + r + " 0 0 1 " + r + ",0", fill: "none" }));
+      var t = svgEl("text", { class: "plano__zona" }), tp = svgEl("textPath", { href: "#" + id, startOffset: "50%" });
+      tp.textContent = z.nombre;
+      t.appendChild(tp); svg.appendChild(t);
     });
-    var tn = svgEl("text", { x: 0, y: -71, class: "plano__zona plano__zona--peq" }); tn.textContent = "Sol y sombra";
-    var ts = svgEl("text", { x: 0, y: 77, class: "plano__zona plano__zona--peq" }); ts.textContent = "Sol y sombra";
-    svg.appendChild(tn); svg.appendChild(ts);
   }
 
   /* ---------- Selector de entradas ---------- */
@@ -150,7 +141,7 @@
   function pintar() {
     var z = D.entradas.filter(function (e) { return e.id === estado.zona; })[0];
     salida.textContent = estado.n;
-    totalEl.textContent = euro.format(z.precio * estado.n);
+    totalEl.textContent = importe(z.precio * estado.n);
     $$(".zona", zonasBox).forEach(function (b) {
       var on = b.getAttribute("data-zona") === estado.zona;
       b.setAttribute("aria-checked", on ? "true" : "false");
@@ -170,7 +161,7 @@
       b.style.setProperty("--zona", e.color);
       b.appendChild(el("span", "zona__muestra"));
       b.appendChild(el("span", "zona__nombre", e.nombre));
-      b.appendChild(el("span", "zona__precio", euro.format(e.precio)));
+      b.appendChild(el("span", "zona__precio", importe(e.precio)));
       b.addEventListener("click", function () { estado.zona = e.id; pintar(); });
       zonasBox.appendChild(b);
     });
@@ -194,11 +185,134 @@
     pintar();
   }
 
+  /* ---------- Programa del día ---------- */
+  var olG = $("#listaPrograma"), fondo = $("#programaFondo"), franja = $("#franja");
+  if (olG) {
+    var filas = [];
+    var mins = function (h) { var p = h.split(":"), v = +p[0] * 60 + +p[1]; return v < 360 ? v + 1440 : v; };
+    var DIA0 = 600, DIA1 = 1500; // de 10:00 a 01:00
+    var elegir = function (n) {
+      filas.forEach(function (f, k) {
+        var on = k === n;
+        f.li.classList.toggle("activo", on);
+        f.b.setAttribute("aria-expanded", on ? "true" : "false");
+        f.img.classList.toggle("activo", on);
+        f.tramo.classList.toggle("activo", on);
+        f.a.tabIndex = on ? 0 : -1;
+      });
+    };
+    D.programa.forEach(function (g, n) {
+      var li = el("li", "acto"), b = el("button", "acto__boton"), c = el("div", "acto__cuerpo"), d = el("div");
+      b.type = "button"; b.setAttribute("aria-controls", "acto-" + n); c.id = "acto-" + n;
+      b.appendChild(el("span", "acto__hora", g.hora));
+      b.appendChild(el("span", "acto__titulo", g.titulo));
+      b.appendChild(el("span", "acto__fin", g.fin ? (g.fin === "01:00" ? "hasta la " : "hasta las ") + g.fin : ""));
+      d.appendChild(el("p", null, g.texto));
+      var pie = el("p", "acto__pie"); pie.appendChild(el("strong", null, g.dato));
+      var a = el("a", null, "Verlo en la plaza"); a.href = "#recorrido"; a.setAttribute("data-ver", g.ver);
+      a.setAttribute("aria-label", "Ver en la plaza: " + g.titulo);
+      pie.appendChild(a); d.appendChild(pie); c.appendChild(d);
+      li.appendChild(b); li.appendChild(c); olG.appendChild(li);
+      var img = el("div", "programa__img"); img.style.backgroundImage = 'url("assets/img/escenas/' + g.ver + '.webp")';
+      fondo.appendChild(img);
+      var t = el("span", "franja__tramo"), a0 = mins(g.hora), a1 = g.fin ? mins(g.fin) : a0 + 60;
+      t.style.left = (100 * (a0 - DIA0) / (DIA1 - DIA0)) + "%"; t.style.width = (100 * (a1 - a0) / (DIA1 - DIA0)) + "%";
+      if (n === 4) t.classList.add("franja__tramo--baja");
+      franja.appendChild(t);
+      b.addEventListener("click", function () { elegir(n); });
+      filas.push({ li: li, b: b, img: img, tramo: t, a: a });
+    });
+    [["10:00", 0], ["14:00", 240], ["18:00", 480], ["22:00", 720], ["01:00", 900]].forEach(function (h) {
+      var m = el("span", "franja__hora", h[0]); m.style.left = (100 * h[1] / 900) + "%"; franja.appendChild(m);
+    });
+    elegir(2);
+  }
+
+  /* ---------- Puestos en el plano del ruedo ---------- */
+  var ruedo = $("#planoCena"), olM = $("#menuPuestos");
+  if (ruedo && olM) {
+    var pone = function (tag, at, donde) { var e = svgEl(tag, at); (donde || ruedo).appendChild(e); return e; };
+    pone("circle", { r: 118, class: "ruedo__tendido" });
+    pone("circle", { r: 106, class: "ruedo__barrera" });
+    pone("circle", { r: 101, class: "ruedo__arena" });
+    pone("rect", { x: -103, y: -4, width: 76, height: 8, class: "ruedo__pasarela" });
+    pone("circle", { r: 29, class: "ruedo__escenario" });
+    var te = pone("text", { y: 3, class: "ruedo__texto" }); te.textContent = "Escenario";
+    var en = function (r, g) { var a = g * Math.PI / 180; return [r * Math.cos(a), -r * Math.sin(a)]; };
+    D.barras.enRuedo.forEach(function (b) {
+      var q = en(88, b.ang), g = pone("g", { transform: "translate(" + q[0].toFixed(1) + " " + q[1].toFixed(1) + ") rotate(" + (90 - b.ang) + ")", class: "ruedo__barra" });
+      pone("rect", { x: -15, y: -5.5, width: 30, height: 11, rx: 1.5 }, g);
+      var t = pone("text", { y: 2.6, transform: b.ang > 180 ? "rotate(180)" : "rotate(0)" }, g); t.textContent = "Barra";
+      var ti = pone("title", {}, g); ti.textContent = b.nombre;
+    });
+    var pins = [], filasP = [];
+    var elegido = $("#puestoElegido");
+    var elegirP = function (n) {
+      var P = D.puestos[n];
+      elegido.textContent = "";
+      elegido.appendChild(el("strong", null, (n + 1) + ". " + P.nombre));
+      elegido.appendChild(el("span", null, P.sub));
+      pins.forEach(function (g, k) { g.classList.toggle("activo", k === n); g.setAttribute("aria-pressed", k === n ? "true" : "false"); });
+      filasP.forEach(function (f, k) { f.li.classList.toggle("activo", k === n); f.b.setAttribute("aria-pressed", k === n ? "true" : "false"); });
+    };
+    D.puestos.forEach(function (p, n) {
+      var q = en(86, p.ang);
+      var g = pone("g", { transform: "translate(" + q[0].toFixed(1) + " " + q[1].toFixed(1) + ")", class: "ruedo__puesto", tabindex: "0", role: "button", "aria-label": p.nombre + ", " + p.sub });
+      pone("circle", { r: 14, class: "ruedo__toque" }, g);
+      pone("circle", { r: 10.5, class: "ruedo__pin" }, g);
+      var t = pone("text", { y: 4 }, g); t.textContent = n + 1;
+      g.addEventListener("click", function () { elegirP(n); });
+      g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); elegirP(n); } });
+      pins.push(g);
+      var li = el("li"), b = el("button", "plato"); b.type = "button";
+      b.appendChild(el("span", "plato__n", n + 1));
+      b.appendChild(el("span", "plato__nombre", p.nombre));
+      b.appendChild(el("span", "plato__sub", p.sub));
+      b.appendChild(el("span", "plato__carta", p.carta[0] + ", " + p.carta[1].charAt(0).toLowerCase() + p.carta[1].slice(1)));
+      b.addEventListener("click", function () { elegirP(n); });
+      li.appendChild(b); olM.appendChild(li); filasP.push({ li: li, b: b });
+    });
+    elegirP(0);
+  }
+
+  /* ---------- Plano del barrio ---------- */
+  var barrio = $("#planoBarrio"), MP = window.TENORIO_MAPA;
+  if (barrio && MP) {
+    var q = function (tag, at, txt) { var e = svgEl(tag, at); if (txt) e.textContent = txt; barrio.appendChild(e); return e; };
+    q("path", { d: MP.calles, class: "barrio__calle" });
+    q("path", { d: MP.peatonal, class: "barrio__peatonal" });
+    q("path", { d: MP.grandes, class: "barrio__grande" });
+    q("path", { d: MP.arboles, class: "barrio__arbol" });
+    q("path", { d: MP.edificios, class: "barrio__edificio" });
+    q("circle", { r: 46.5, class: "barrio__plaza" });
+    q("circle", { r: 25, class: "barrio__ruedo" });
+    q("circle", { r: 46.5, class: "barrio__pulso" });
+    q("path", { id: "ejePaseo", d: "M-137 184L-100 66L-69 -74L-20 -205", fill: "none" });
+    var tp = q("text", { class: "barrio__rotulo", dy: 4 }), tpp = svgEl("textPath", { href: "#ejePaseo", startOffset: "50%" });
+    tpp.textContent = "Paseo de Zorrilla"; tp.appendChild(tpp);
+    q("text", { x: 0, y: 5, class: "barrio__nombre" }, "La plaza");
+    q("path", { d: "M-6 -48L-12 -58L0 -58Z", class: "barrio__entrada" });
+    q("text", { x: -6, y: -64, class: "barrio__puerta" }, "Entrada, calle Coso");
+  }
+
+  /* ---------- Preguntas ---------- */
+  var cajaQ = $("#listaPreguntas");
+  if (cajaQ) D.preguntas.forEach(function (x) {
+    var d = el("details"); d.appendChild(el("summary", null, x.p)); d.appendChild(el("p", null, x.r)); cajaQ.appendChild(d);
+  });
+
+  /* ---------- Cuenta atrás ---------- */
+  var ca = $("#cuentaAtras");
+  if (ca) {
+    var hoy = new Date(), dias = Math.round((Date.UTC(2027, 9, 30) - Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 864e5);
+    ca.textContent = dias > 1 ? "Faltan " + dias + " días" : dias === 1 ? "Es mañana" : dias === 0 ? "Es hoy" : "";
+  }
+
   /* Diálogo de compra simulada */
   var dlg = $("#dialogoCompra"), btn = $("#comprar");
   if (btn && dlg) btn.addEventListener("click", function () {
     var z = D.entradas.filter(function (e) { return e.id === estado.zona; })[0];
-    $("#dialogoResumen").textContent = estado.n + (estado.n === 1 ? " entrada de " : " entradas de ") + z.nombre + ", " + euro.format(z.precio * estado.n) + " con IVA. " + D.evento.fecha + ".";
+    $("#dialogoResumen").textContent = estado.n + (estado.n === 1 ? " entrada de " : " entradas de ") + z.nombre + ", " + importe(z.precio * estado.n) + " con IVA. " + D.evento.fecha + ".";
     if (dlg.showModal) dlg.showModal(); else alert($("#dialogoResumen").textContent);
   });
 })();

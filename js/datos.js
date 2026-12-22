@@ -1,16 +1,4 @@
-/* ==========================================================================
-   DATOS DEL EVENTO: «Tenorio en el Coso»
-   --------------------------------------------------------------------------
-   Este es el ÚNICO sitio donde hay que tocar para cambiar precios, fechas,
-   puestos o la carta. La web lee todo de aquí al abrirse.
-
-   Precios de las entradas: Excel «GESTION II corregido (editado por el equipo
-   15-12)», pestaña «Ingresos y resultado». Sin IVA, celdas B13:B15 (12, 18 y
-   24 €); con el 10 % de IVA, celdas B43:B45 (13,20, 19,80 y 26,40 €), que son
-   los que se muestran. Si el equipo los cambia, basta con tocar las tres cifras
-   de «precio» de abajo. La carta de las barras no sale del Excel: es orientativa.
-   ========================================================================== */
-
+/* Datos del evento «Tenorio en el Coso». Trabajo académico: el evento no es real. */
 window.TENORIO = {
   evento: {
     nombre: "Tenorio en el Coso",
@@ -24,57 +12,59 @@ window.TENORIO = {
     aniversario: "210.º aniversario de José Zorrilla"
   },
 
-  /* Entradas. «precio» en euros, con IVA incluido. «cuota» es el reparto del aforo
-     (Excel, hoja «Ingresos y resultado») y sirve para dibujar el plano. */
-  entradas: [
-    { id: "sol",        nombre: "Sol",          precio: 13.20, cuota: 0.40, color: "#e0a94f" },
-    { id: "solsombra",  nombre: "Sol y sombra", precio: 19.80, cuota: 0.35, color: "#b8653a" },
-    { id: "sombra",     nombre: "Sombra",       precio: 26.40, cuota: 0.25, color: "#7d90b4" }
+entradas: [
+    { id: "grada", nombre: "Grada",        precio: 18, color: "#b8653a", anillo: [86, 102] },
+    { id: "alto",  nombre: "Tendido alto", precio: 22, color: "#7d90b4", anillo: [69, 86] },
+    { id: "bajo",  nombre: "Tendido bajo", precio: 26, color: "#e0a94f", anillo: [57, 69] }
   ],
   ivaIncluido: true,
   ventaDesde: "6 de septiembre de 2027",
   maxEntradasPorCompra: 8,
-  abonados: "Los abonados de la Feria de San Lorenzo tienen una entrada gratis, que se canjea en taquilla hasta el 24 de octubre.",
+  abonados: "¿Eres abonado de la Feria de San Lorenzo? Tienes una entrada gratis: canjéala en taquilla hasta el 24 de octubre.",
 
-  programa: [
-    { hora: "10:00", fin: "16:30", titulo: "Ruta de las Ánimas", texto: "Visita guiada teatralizada de media hora por corrales, chiqueros y callejón. Grupos de hasta 25 personas. Gratis." },
-    { hora: "17:30", fin: "",      titulo: "Apertura de puertas", texto: "Control de entradas en el acceso principal." },
-    { hora: "18:30", fin: "21:00", titulo: "Don Juan Tenorio", texto: "De José Zorrilla, por los Amigos del Teatro de Valladolid. Escenario en el centro del ruedo y descanso de 20 minutos." },
-    { hora: "21:15", fin: "01:00", titulo: "Gastronomía y música", texto: "Diez food trucks de la provincia, dos barras en el ruedo y música en directo con DJ sobre el mismo escenario." }
+programa: [
+    { hora: "10:00", fin: "16:30", titulo: "Ruta de las Ánimas", ver: "animas",
+      texto: "Media hora de visita teatralizada por corrales, chiqueros y callejón, en grupos de hasta 25 personas. Reserva tu turno donde se compran las entradas. De 10:00 a 14:00 puedes quedarte después un rato en el tendido.", dato: "Gratis" },
+    { hora: "17:30", fin: "", titulo: "Se abren las puertas", ver: "puertas",
+      texto: "Se entra por la calle Coso. Queda una hora para encontrar tu sitio mientras cae la tarde.", dato: "Con tu entrada" },
+    { hora: "18:30", fin: "21:00", titulo: "Don Juan Tenorio", ver: "obra",
+      texto: "La obra de José Zorrilla en verso, por los Amigos del Teatro de Valladolid, con el público alrededor del escenario.", dato: "Descanso de 20 minutos" },
+    { hora: "21:15", fin: "01:00", titulo: "Cena en el ruedo", ver: "puestos",
+      texto: "Bajas a la arena por el túnel de cuadrillas. Te esperan diez food trucks y las barras.", dato: "Diez puestos y tres barras" },
+    { hora: "21:15", fin: "01:00", titulo: "Y a bailar", ver: "dj",
+      texto: "El panteón se recoge y el mismo escenario se queda para la música en directo y el DJ, hasta la una.", dato: "Mismo escenario" }
   ],
 
-  /* Los 10 food trucks del modelo 3D (Modelo 3D/scripts/evento_tenorio.py).
-     «carta» es orientativa: se puede cambiar libremente. */
-  puestos: [
-    { nombre: "Lechazo asado",              sub: "de Castilla y León",    color: "#a8262d", carta: ["Bocadillo de lechazo", "Chuletillas al sarmiento"] },
-    { nombre: "Quesos de Villalón",         sub: "tablas y bocadillos",   color: "#e07a2e", carta: ["Tabla de quesos", "Bocadillo de queso y membrillo"] },
-    { nombre: "Pinchos de Valladolid",      sub: "Tierra de Sabor",       color: "#7d8b4a", carta: ["Pinchos de la provincia", "Morcilla y pimientos"] },
-    { nombre: "Vinos D.O. Cigales",         sub: "por copas",             color: "#7b1e2b", carta: ["Rosado y tinto de Cigales", "Copa de verdejo"] },
-    { nombre: "Empanadas y hornazo",        sub: "recién hechas",         color: "#2f5d6e", carta: ["Empanada de bonito", "Hornazo"] },
-    { nombre: "Cerveza artesana",           sub: "de Valladolid",         color: "#1f3a5f", carta: ["Rubia, tostada y negra", "Sin alcohol"] },
-    { nombre: "Buñuelos y huesos de santo", sub: "dulces de Difuntos",    color: "#d9a52b", carta: ["Buñuelos de viento", "Huesos de santo"] },
-    { nombre: "Burger de ternera",          sub: "Ternera de Castilla",   color: "#f2c230", carta: ["Burger de ternera", "Patatas"] },
-    { nombre: "Café y chocolate",           sub: "con churros",           color: "#8fc1a9", carta: ["Chocolate con churros", "Café"] },
-    { nombre: "Setas y castañas",           sub: "asadas al momento",     color: "#b9bcbd", carta: ["Castañas asadas", "Setas a la plancha"] }
+puestos: [
+    { nombre: "La Majada de Torozos",    sub: "Lechazo asado",               color: "#a8262d", ang: 106.5, carta: ["Bocadillo de lechazo", "Chuletillas al sarmiento"] },
+    { nombre: "La Cincha de Campos",     sub: "Quesos de Villalón",          color: "#e07a2e", ang: 124, carta: ["Tabla de quesos", "Bocadillo de queso y membrillo"] },
+    { nombre: "Los Pinchos de Ciutti",   sub: "Pinchos de Valladolid",       color: "#7d8b4a", ang: 142.5, carta: ["Pinchos de la provincia", "Morcilla y pimientos"] },
+    { nombre: "Hostería Buttarelli",     sub: "Vinos D.O. Cigales",          color: "#7b1e2b", ang: 160.5, carta: ["Rosado y tinto de Cigales", "Copa de verdejo"] },
+    { nombre: "El Horno de la Hornija",  sub: "Empanadas y hornazo",         color: "#2f5d6e", ang: -128.5, carta: ["Empanada de bonito", "Hornazo"] },
+    { nombre: "Dos Esguevas",            sub: "Cerveza artesana",            color: "#1f3a5f", ang: -110.5, carta: ["Rubia, tostada y negra", "Sin alcohol"] },
+    { nombre: "El Dulce Panteón",        sub: "Buñuelos y huesos de santo",  color: "#d9a52b", ang: -51.5, carta: ["Buñuelos de viento", "Huesos de santo"] },
+    { nombre: "Burlador Burger",         sub: "Burger de ternera",           color: "#f2c230", ang: -33, carta: ["Burger de ternera", "Patatas"] },
+    { nombre: "Chocolates La Tornera",   sub: "Café y chocolate",            color: "#8fc1a9", ang: -16.5, carta: ["Chocolate con churros", "Café"] },
+    { nombre: "La Lumbre de Pinares",    sub: "Setas y castañas",            color: "#b9bcbd", ang: 0, carta: ["Castañas asadas", "Setas a la plancha"] }
   ],
 
-  /* Barras: una en el pasillo interior y dos enfrentadas en el ruedo.
-     Fuera de la plaza no hay barra. Precios ORIENTATIVOS (Álvaro: caña a unos 5 €). */
-  barras: {
-    texto: "Dos barras enfrentadas en el ruedo y una en el pasillo interior. Fuera de la plaza no hay barra.",
+barras: {
+    texto: "Hay dos barras en el ruedo, la del Comendador y la de don Luis, y otra en el pasillo interior, la de Brígida.",
+    enRuedo: [
+      { nombre: "La barra del Comendador", ang: 32.1 },
+      { nombre: "La barra de Don Luis",    ang: 212.1 }
+    ],
     carta: [
       { nombre: "Agua",            precio: 2.00 },
       { nombre: "Refresco",        precio: 3.00 },
       { nombre: "Cerveza",         precio: 5.00 },
-      { nombre: "Copa de vino",    precio: 5.00 },
+      { nombre: "Calimocho",       precio: 5.00 },
       { nombre: "Combinado",       precio: 8.00 }
     ],
-    vaso: "Vasos reutilizables con depósito en barras y puestos: el depósito se devuelve al entregar el vaso."
+    vaso: "El vaso es reutilizable y lleva un depósito que recuperas al devolverlo en las barras o en los puestos."
   },
 
-  /* Hora del programa al empezar cada tramo del recorrido (reloj de la web).
-     Si falta un tramo, se usa la «hora» del manifiesto de las imágenes. */
-  horasTramos: {
+horasTramos: {
     t1: "09:45",
     t2: "09:55",
     t3: "10:00",
@@ -85,36 +75,60 @@ window.TENORIO = {
     t8: "01:00"
   },
 
-  /* Nombre de cada tramo en la banda horaria de abajo (igual que los títulos). */
-  nombresTramos: {
+horasParadas: { obra: "20:30", barras: "22:00", dj: "23:30" },
+
+nombresTramos: {
     t1: "Llegada",
     t2: "Acceso",
     t3: "Ruta de las Ánimas",
     t4: "Se abren las puertas",
     t5: "Don Juan Tenorio",
     t6: "Cae el telón",
-    t7: "Gastronomía y música",
+    t7: "Cena y música",
     t8: "Hasta la una"
   },
 
-  /* Sobretítulos: la frase que aparece arriba mientras avanza la imagen de cada tramo.
-     Si se borra una, se usa la «frase» del manifiesto de las imágenes. */
-  sobretitulos: {
-    t1: "La Plaza de Toros de Valladolid se convierte en teatro",
-    t2: "Del acceso principal a los tendidos",
-    t3: "Los faroles de la Ruta salen por la puerta de toriles",
-    t4: "Cae la tarde sobre el escenario del ruedo",
-    t5: "Segunda parte: el panteón de Don Juan bajo los focos",
-    t6: "El escenario se prepara para la música",
-    t7: "Food trucks, barras y guirnaldas sobre el ruedo",
-    t8: "Un día entero de teatro, gastronomía y música"
+frases: {
+    inicio:  { texto: "«Aquí está don Juan Tenorio para quien quiera algo de él.»", cita: "Cartel de don Juan en Roma" },
+    entradas:{ texto: "«Yo a las cabañas bajé, yo a los palacios subí.»", cita: "Don Juan, presumiendo" },
+    acceso:  { texto: "Pasa sin miedo. Los muertos no salen a escena hasta la noche." },
+    animas:  { texto: "De las ánimas no te preocupes. El peligroso es el que sale a las seis y media." },
+    puertas: { texto: "«¡Cuál gritan esos malditos!»", cita: "Don Juan, nada más empezar la obra" },
+    obra:    { texto: "Convidó a cenar a un muerto. Y el muerto se presentó." },
+    telon:   { texto: "«Mas sigamos con la cena; vuelva cada uno a su puesto.»", cita: "Don Juan, sin perder el apetito" },
+    puestos: { texto: "«Brindemos a su memoria, y más en él no pensemos.»", cita: "El capitán Centellas, copa en mano" },
+    barras:  { texto: "En la hostería, don Juan y don Luis se jugaron la vida. Tú juégate la próxima ronda." },
+    dj:      { texto: "Doña Inés le salvó el alma. Lo de llegar pronto a casa ya es cosa tuya." }
   },
+
+focoMovil: {
+    inicio: 0.34, entradas: 0.18, acceso: 0.79, animas: 0.72, puertas: 0.7, funcion: 0.44, verso: 0.66, obra: 0.66,
+    puestos: 0.78, barras: 0.68, dj: 0.23, cierre: 0.46
+  },
+
+portada: {
+    lado: "der",
+    texto: "T2"
+  },
+
+documentos: { mostrar: false },
 
   lluvia: {
     fecha: "domingo 31 de octubre",
     aviso: "viernes 29 a las 19:00",
-    texto: "Si llueve, la función pasa al domingo 31. Se avisa el viernes 29 a las 19:00, y la entrada vale para el domingo o se puede devolver hasta las 14:00 del sábado."
+    texto: "Si se espera lluvia, la función pasa al domingo 31. Te avisamos el viernes 29 a las 19:00 y tu entrada vale para el nuevo día. Si prefieres devolverla, tienes hasta las 14:00 del sábado. Si el cambio se decide el mismo sábado, hasta las 14:00 del domingo."
   },
+
+  preguntas: [
+    { p: "¿Cuánto dura la función?", r: "De 18:30 a 21:00, con un descanso de 20 minutos." },
+    { p: "¿Se ve bien desde cualquier sitio?", r: "Desde casi todos. El escenario está en el centro del ruedo y el decorado se ha adaptado para verse en redondo. Si un food truck tapa algo desde alguna localidad, no se vende a precio completo." },
+    { p: "¿Cuándo salen a la venta las entradas?", r: "El 6 de septiembre de 2027. Puedes llevarte hasta 8 por compra." },
+    { p: "Soy abonado de la Feria de San Lorenzo", r: "Entonces tienes una entrada gratis. Canjéala en taquilla hasta el 24 de octubre." },
+    { p: "¿Hay que pagar la Ruta de las Ánimas?", r: "No, es gratis. Dura media hora y va en grupos de hasta 25 personas. El primero sale a las 10:00 y el último, a las 16:00. Reserva tu turno donde se compran las entradas. Si quedan plazas, se dan en la puerta." },
+    { p: "¿Qué hago con el vaso?", r: "Es reutilizable y lleva un depósito. Lo devuelves en las barras o en los puestos y lo recuperas." },
+    { p: "¿Puedo bajar al ruedo cuando acabe?", r: "Sí, con tu entrada. El paso se controla en la puerta y, si el ruedo está lleno, puedes esperar en el tendido hasta que salga gente." },
+    { p: "Si cambia la fecha y no puedo ir, ¿me devolvéis el dinero?", r: "Sí. Si te avisamos el viernes, pídelo antes de las 14:00 del sábado 30. Si el cambio se decide el mismo sábado, tienes hasta las 14:00 del domingo 31." }
+  ],
 
   accesibilidad: [
     { titulo: "Lengua de signos", texto: "La función cuenta con intérpretes de lengua de signos." },

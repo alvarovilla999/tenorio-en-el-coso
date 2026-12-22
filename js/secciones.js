@@ -1,0 +1,82 @@
+/* Lo que se mueve fuera del recorrido: menú del móvil, entradas suaves de cada sección
+   y el telón del final. Necesita gsap y ScrollTrigger (ya cargados). */
+(function () {
+  "use strict";
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var reducido = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Menú del móvil ---------- */
+  var boton = $("#abrirMenu"), menu = $("#menuMovil");
+  function lenis() { return window.__tenorio && window.__tenorio.lenis(); }
+  function menuA(abierto) {
+    if (menu.hidden === !abierto) return;
+    menu.hidden = !abierto;
+    boton.setAttribute("aria-expanded", abierto ? "true" : "false");
+    $(".hamburguesa__txt", boton).textContent = abierto ? "Cerrar" : "Menú";
+    document.body.classList.toggle("con-menu", abierto);
+    ["#escena", "#contenido", ".pie"].forEach(function (s) { var e = $(s); if (e) e.inert = abierto; });
+    var l = lenis(); if (l) { if (abierto) l.stop(); else l.start(); }
+    if (abierto) $("a", menu).focus({ preventScroll: true });
+  }
+  boton.addEventListener("click", function () { menuA(menu.hidden); });
+  // Antes que el salto suave de recorrido.js, para que el desplazamiento ya esté libre
+  menu.addEventListener("click", function (ev) { if (ev.target.closest("a")) menuA(false); });
+  $(".cabecera .boton").addEventListener("click", function () { menuA(false); });
+  $(".cabecera .marca").addEventListener("click", function () { menuA(false); });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && !menu.hidden) { menuA(false); boton.focus(); }
+  });
+  window.addEventListener("resize", function () { if (innerWidth > 1100) menuA(false); });
+
+  /* ---------- Entradas suaves ---------- */
+  if (!reducido && window.IntersectionObserver) {
+    var grupos = [".seccion .titulo", ".compra > *", ".plano", ".acto", ".franja", ".plato", ".mapa-ruedo", ".barra-larga", ".filas > div", ".preguntas details", ".dias li", ".accesible__lista li", ".cifras > div", ".equipo li", ".modelo figure"];
+    var ob = new IntersectionObserver(function (L) {
+      L.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("visto"); ob.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+    grupos.forEach(function (s) {
+      $$(s).forEach(function (n) {
+        var i = Array.prototype.indexOf.call(n.parentNode.children, n);
+        n.classList.add("entra"); n.style.setProperty("--i", Math.min(i, 9)); ob.observe(n);
+      });
+    });
+  }
+
+  /* ---------- Informe y presentación (datos.js, «documentos») ----------
+     Cada botón sale solo si su archivo está en la carpeta. */
+  function existe(url, si) {
+    if (location.protocol !== "file:") {
+      fetch(url, { method: "HEAD", cache: "no-cache" }).then(function (r) { if (r.ok) si(); }).catch(function () {});
+      return;
+    }
+    // Con doble clic no se puede usar fetch: se pide como recurso y se mira si llega
+    var l = document.createElement("link");
+    l.rel = "prefetch"; l.href = url; l.onload = si;
+    document.head.appendChild(l);
+  }
+  var docs = (window.TENORIO && window.TENORIO.documentos) || {};
+  if (docs.mostrar) ["informe", "presentacion"].forEach(function (id) {
+    if (docs[id]) existe(docs[id], function () {
+      $$('[data-doc="' + id + '"]').forEach(function (a) { a.href = docs[id]; a.hidden = false; a.parentNode.hidden = false; });
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    });
+  });
+
+  /* ---------- Telón del final ---------- */
+  var final = $("#final");
+  if (final && window.gsap && window.ScrollTrigger) {
+    if (reducido) final.style.setProperty("--cierre", 1);
+    else {
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.create({
+        trigger: final, start: "top 35%", end: "bottom bottom",
+        onUpdate: function (s) { pone(s.progress); }, onRefresh: function (s) { pone(s.progress); }
+      });
+    }
+  }
+  function pone(p) {
+    final.style.setProperty("--cierre", Math.min(1, p / 0.72).toFixed(4));
+    final.classList.toggle("cerrado", p > 0.6);
+  }
+})();

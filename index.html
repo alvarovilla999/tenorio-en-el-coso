@@ -9,13 +9,13 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c10'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23e0a94f' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23e0a94f'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/bodoni-moda-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilo.css?v=dd8cbc85">
+<link rel="stylesheet" href="css/estilo.css?v=12222251">
 </head>
 <body class="cargando">
 
-<a class="saltar" href="#entradas">Saltar el recorrido</a>
+<a class="saltar" href="#programa">Saltar el recorrido</a>
 
-<!-- ============ PANTALLA DE CARGA ============ -->
+
 <div class="cargador" id="cargador" role="status" aria-live="polite">
   <div class="cargador__marco">
     <p class="cargador__pre">Plaza de Toros de Valladolid</p>
@@ -25,151 +25,167 @@
   </div>
 </div>
 
-<!-- ============ CABECERA ============ -->
+
 <header class="cabecera">
   <a class="marca" href="#inicio" aria-label="Tenorio en el Coso, volver al principio">Tenorio <i>en el</i> Coso</a>
   <nav class="menu" aria-label="Secciones">
-    <a href="#recorrido" data-ir="t3">Programa</a>
+    <a href="#programa">Programa</a>
+    <a href="#cena">Qué cenar</a>
     <a href="#como-llegar">Cómo llegar</a>
-    <a href="#bueno-saber">Si llueve</a>
+    <a href="#preguntas">Preguntas</a>
     <a href="#proyecto">El proyecto</a>
   </nav>
   <a class="boton boton--pequeno" href="#entradas">Entradas</a>
+  <button type="button" class="hamburguesa" id="abrirMenu" aria-expanded="false" aria-controls="menuMovil"><span class="hamburguesa__rayas" aria-hidden="true"></span><span class="hamburguesa__txt">Menú</span></button>
 </header>
 
-<!-- ============ ESCENA FIJA: CANVAS + TEXTOS DEL RECORRIDO ============ -->
+
+<nav class="menu-movil" id="menuMovil" aria-label="Secciones" hidden>
+  <ol>
+    <li><a href="#inicio">La plaza en 3D</a></li>
+    <li><a href="#programa">Programa</a></li>
+    <li><a href="#entradas">Entradas</a></li>
+    <li><a href="#cena">Qué cenar</a></li>
+    <li><a href="#como-llegar">Cómo llegar</a></li>
+    <li><a href="#preguntas">Preguntas</a></li>
+    <li><a href="#proyecto">El proyecto</a></li>
+  </ol>
+  <p>Sábado 30 de octubre de 2027<br>Plaza de Toros de Valladolid</p>
+</nav>
+
+
 <div class="escena" id="escena">
   <canvas id="lienzo" aria-label="Recorrido 3D por la Plaza de Toros de Valladolid, del día a la noche" role="img"></canvas>
   <div class="escena__velo" aria-hidden="true"></div>
   <div class="escena__grano" aria-hidden="true"></div>
-  <div class="escena__oscuro" id="oscuro">
-    <blockquote class="verso">
-      <p>¿No es verdad, ángel de amor,<br>que en esta apartada orilla<br>más pura la luna brilla<br>y se respira mejor?</p>
-      <footer>Don Juan Tenorio, primera parte, acto cuarto</footer>
-    </blockquote>
-  </div>
 
-  <!-- Sobretítulos: frase de cada tramo mientras avanza la imagen (datos.js o manifiesto) -->
-  <p class="sobretitulo" id="sobretitulo" aria-live="off"></p>
+  
+  <blockquote class="verso" id="verso" data-entre="funcion obra" data-pausa="1.3">
+    <p><span>¿No es cierto, ángel de amor,</span><span>que en esta apartada orilla</span><span>más pura la luna brilla</span><span>y se respira mejor?</span></p>
+    <footer>Don Juan a doña Inés, en la escena del sofá</footer>
+  </blockquote>
 
-  <!-- Reloj del día: avanza con el scroll -->
+  
+  <p class="sobretitulo" id="sobretitulo" aria-live="off"><span class="sobretitulo__texto"></span><cite class="sobretitulo__cita"></cite></p>
+
+  
   <div class="reloj" id="reloj" aria-hidden="true">
     <span class="reloj__dia">Sábado 30 de octubre</span>
     <span class="reloj__hora" id="relojHora">10:00</span>
     <span class="reloj__tramo" id="relojTramo">Llegada</span>
   </div>
 
-  <!-- Raíl de tramos (navegación del recorrido) -->
+  
+  <button type="button" class="solo" id="solo" aria-pressed="false"><span class="solo__icono" aria-hidden="true"></span><span class="solo__txt">Ver sin tocar nada</span></button>
   <nav class="rail" id="rail" aria-label="Tramos del recorrido"></nav>
 
   <div class="capas" id="capas">
 
-    <!-- Tramo 1, parada 1: portada -->
-    <article class="bloque bloque--portada" data-tramo="1" data-parada="inicio" data-pausa="0.9" data-lado="izq" id="inicio">
-      <p class="bloque__pre">José Zorrilla, 210.º aniversario</p>
+    
+    <article class="bloque bloque--portada" data-tramo="1" data-parada="inicio" data-pausa="0.9" data-lado="der" id="inicio">
+      <p class="bloque__pre"><em>Don Juan Tenorio</em>, de José Zorrilla</p>
       <h1 class="titulo-portada">Tenorio<br><i>en el</i> Coso</h1>
-      <p class="bloque__lead"><em>Don Juan Tenorio</em>, en el centro del ruedo de la Plaza de Toros de Valladolid.</p>
+      <p class="bloque__lead">Don Juan sale al ruedo de la Plaza de Toros de Valladolid, una única noche.</p>
       <p class="portada__fecha"><span data-dato="evento.fecha">Sábado 30 de octubre de 2027</span><br>De 10:00 a 01:00</p>
       <div class="acciones">
-        <a class="boton" href="#entradas">Entradas desde <span data-precio-min>13,20 €</span></a>
-        <span class="desliza" aria-hidden="true">Desliza para entrar en la plaza</span>
+        <a class="boton" href="#entradas">Entradas desde <span data-precio-min>18 €</span></a>
+        <span class="desliza" aria-hidden="true">Baja y entra en la plaza</span>
       </div>
     </article>
 
-    <!-- Tramo 1, parada 2: entradas -->
+    
     <article class="bloque bloque--entradas" data-tramo="1" data-parada="0" data-id="entradas" data-pausa="0.7" data-lado="der">
-      <h2 class="titulo">Tres zonas,<br>una sola función</h2>
+      <h2 class="titulo">Elige desde<br>dónde lo ves</h2>
       <ul class="precios" id="preciosRecorrido"></ul>
       <p class="nota">IVA incluido. A la venta desde el <span data-dato="ventaDesde">6 de septiembre de 2027</span>.</p>
-      <p class="nota nota--suave" data-dato="abonados"></p>
     </article>
 
-    <!-- Tramo 2: acceso y túnel -->
+    
     <article class="bloque bloque--estrecho" data-tramo="2" data-parada="0" data-id="acceso" data-lado="izq">
       <p class="bloque__hora">Acceso</p>
-      <h2 class="titulo">Se entra por<br>la calle Coso</h2>
-      <p>El control de entradas está en el acceso principal. Desde ahí se sube a los tendidos. Al acabar la función, el túnel de cuadrillas baja al ruedo.</p>
-      <p>Fuera de la plaza no hay barra: todo pasa dentro. El acceso tiene rampa.</p>
+      <h2 class="titulo">Entra por<br>la calle Coso</h2>
+      <p>Busca el cartel de las bombillas. Por aquí se entra por la mañana a la Ruta de las Ánimas y, desde las 17:30, a la función. Cuando acabe bajarás al ruedo por el túnel de cuadrillas, el mismo por el que salen los toreros.</p>
+      <p>El acceso tiene rampa.</p>
     </article>
 
-    <!-- Tramo 3: Ruta de las Ánimas -->
+    
     <article class="bloque" data-tramo="3" data-parada="0" data-id="animas" data-pausa="0.7" data-lado="izq">
       <p class="bloque__hora">10:00</p>
       <h2 class="titulo">Ruta de las Ánimas</h2>
-      <p>Una visita guiada y teatralizada de media hora por corrales, chiqueros y callejón, de la mano de los Amigos del Teatro de Valladolid.</p>
+      <p>Los Amigos del Teatro de Valladolid te llevan por corrales, chiqueros y callejón, la parte de la plaza que casi nadie ve. Sigue los faroles y no pierdas de vista a quien lleva la capa negra.</p>
+      <p>De 10:00 a 14:00, al terminar, puedes sentarte un rato en el tendido, con el escenario ya montado y versos del Tenorio de fondo.</p>
       <dl class="ficha">
         <div><dt>Horario</dt><dd>De 10:00 a 16:30</dd></div>
         <div><dt>Duración</dt><dd>30 minutos</dd></div>
         <div><dt>Grupos</dt><dd>Hasta 25 personas</dd></div>
-        <div><dt>Precio</dt><dd>Gratis</dd></div>
+        <div><dt>Precio</dt><dd>Gratis, con turno</dd></div>
       </dl>
     </article>
 
-    <!-- Tramo 4: apertura de puertas y atardecer -->
+    
     <article class="bloque" data-tramo="4" data-parada="0" data-id="puertas" data-lado="izq">
       <p class="bloque__hora">17:30</p>
       <h2 class="titulo">Se abren<br>las puertas</h2>
-      <p>El escenario ocupa el centro del ruedo y se ve desde todas las localidades a la venta. Los decorados llegan del Teatro Zorrilla, adaptados para verse en redondo.</p>
+      <p>El telón sigue echado y tienes una hora para encontrar tu sitio. El decorado es el de los Amigos del Teatro, adaptado para verse en redondo.</p>
     </article>
 
-    <!-- Tramo 5, parada 1: la función -->
+    
     <article class="bloque bloque--centro bloque--funcion" data-tramo="5" data-parada="0" data-id="funcion" data-pausa="0.9" data-lado="centro">
       <p class="bloque__hora">18:30</p>
       <h2 class="titulo-cierre">Don Juan <i>Tenorio</i></h2>
       <p class="bloque__sub">de José Zorrilla</p>
-      <p>Por primera vez, el Tenorio sube al coso: una sola función por los 210 años de Zorrilla.</p>
+      <p>Una sola función en mitad del ruedo, por los 210 años de Zorrilla.</p>
     </article>
 
-    <!-- Tramo 5, parada 2: la obra -->
+    
     <article class="bloque" data-tramo="5" data-parada="1" data-id="obra" data-pausa="0.7" data-lado="izq">
       <p class="bloque__hora">De 18:30 a 21:00</p>
-      <h2 class="titulo">Dos partes,<br>un descanso</h2>
-      <p>Los Amigos del Teatro de Valladolid representan el drama en verso, con un descanso de 20 minutos. Zorrilla nació en Valladolid en 1817.</p>
+      <h2 class="titulo">Del convento<br>al cementerio</h2>
+      <p>Los Amigos del Teatro de Valladolid ponen en verso la apuesta, el rapto y la cena con un muerto. Aquí don Juan está ante su panteón, y doña Inés ha vuelto a por él.</p>
       <div class="escenas">
-        <div><span>Primera parte</span>Hostería del Laurel, casa de Doña Ana, convento y quinta de Don Juan</div>
+        <div><span>Primera parte</span>Hostería del Laurel, casa de doña Ana, convento y quinta de don Juan</div>
         <div><span>Segunda parte</span>Panteón y comedor</div>
       </div>
-      <p class="nota">Función con intérpretes de lengua de signos.</p>
+      <p class="nota">Descanso de 20 minutos. Hay intérpretes de lengua de signos.</p>
     </article>
 
-    <!-- Tramo 6: llega la noche (sin parada: pasa mientras avanza la imagen) -->
-    <article class="bloque bloque--centro" data-tramo="6" data-lado="centro">
+    
+    <article class="bloque bloque--centro" data-tramo="6" data-id="telon" data-lado="centro">
       <p class="bloque__hora">21:00</p>
       <h2 class="titulo">Cae el telón</h2>
-      <p>En quince minutos, el ruedo cambia de función.</p>
+      <p>En quince minutos el ruedo es tuyo.</p>
     </article>
 
-    <!-- Tramo 7, parada 1: puestos.
-         Las paradas pueden ir unidas por data-id a las del manifiesto
-         ({"imagen": N, "id": "puestos"}); si no, van por orden (data-parada). -->
+    
     <article class="bloque bloque--ancho" data-tramo="7" data-parada="0" data-id="puestos" data-pausa="0.7" data-lado="izq">
       <p class="bloque__hora">21:15</p>
-      <h2 class="titulo">Gastronomía y música</h2>
+      <h2 class="titulo">Cena en el ruedo</h2>
       <p>Diez food trucks con productos de Tierra de Sabor y Alimentos de Valladolid.</p>
       <ol class="puestos" id="puestosRecorrido"></ol>
+      <p class="solo-movil"><a class="enlace" href="#cena">Ver los diez puestos</a></p>
     </article>
 
-    <!-- Tramo 7, parada 2: barras y carta -->
+    
     <article class="bloque" data-tramo="7" data-parada="1" data-id="barras" data-pausa="0.7" data-lado="izq">
-      <h2 class="titulo">Las barras</h2>
+      <h2 class="titulo">Y para beber</h2>
       <p data-dato="barras.texto"></p>
       <ul class="carta" id="cartaBarra"></ul>
       <p class="nota nota--suave">Precios orientativos. <span data-dato="barras.vaso"></span></p>
     </article>
 
-    <!-- Tramo 7, parada 3: música y DJ -->
+    
     <article class="bloque" data-tramo="7" data-parada="2" data-id="dj" data-lado="der">
       <p class="bloque__hora">De 21:15 a 01:00</p>
-      <h2 class="titulo">Música y DJ</h2>
-      <p>Música en directo y DJ sobre el mismo escenario de la función, en el centro del ruedo.</p>
+      <h2 class="titulo">Ahora bailas tú</h2>
+      <p>Música en directo y DJ hasta la una, en el mismo escenario donde hace un rato moría don Juan.</p>
     </article>
 
-    <!-- Tramo 8: subida final -->
+    
     <article class="bloque bloque--cierre" data-tramo="8" data-parada="0" data-id="cierre" data-pausa="0.9" data-lado="centro">
       <p class="bloque__hora">01:00</p>
-      <h2 class="titulo-cierre">Hasta la una,<br><i>la plaza encendida</i></h2>
+      <h2 class="titulo-cierre">Ven por don Juan,<br><i>quédate hasta la una</i></h2>
       <div class="acciones acciones--centro">
-        <a class="boton" href="#entradas">Elige tu localidad</a>
+        <a class="boton" href="#entradas">Compra tu entrada</a>
         <a class="boton boton--fantasma" href="#como-llegar">Cómo llegar</a>
       </div>
     </article>
@@ -177,22 +193,35 @@
   </div>
 </div>
 
-<main>
-  <!-- Espacio de scroll del recorrido (la altura la calcula recorrido.js) -->
+<main id="contenido">
+  
   <section class="recorrido" id="recorrido" aria-label="Recorrido por la plaza"></section>
 
-  <!-- ============ ENTRADAS ============ -->
+  
+  <section class="seccion seccion--programa" id="programa" aria-labelledby="t-programa">
+    <div class="programa__pantalla" data-tope>
+    <div class="programa__fondo" id="programaFondo" aria-hidden="true"></div>
+    <div class="envoltorio programa__caja">
+      <h2 class="titulo" id="t-programa">El día,<br>hora a hora</h2>
+      <p class="programa__fecha" data-dato="evento.fecha">Sábado 30 de octubre de 2027</p>
+      <ol class="programa" id="listaPrograma"></ol>
+      <div class="franja" id="franja" aria-hidden="true"></div>
+    </div>
+    </div>
+  </section>
+
+  
   <section class="seccion seccion--entradas" id="entradas" aria-labelledby="t-entradas">
     <div class="envoltorio rejilla-entradas">
       <div class="plano">
         <svg id="planoPlaza" viewBox="-110 -110 220 220" role="img" aria-labelledby="planoTitulo">
-          <title id="planoTitulo">Plano orientativo de la plaza con las zonas de sol, sol y sombra y sombra, y el escenario en el centro del ruedo</title>
+          <title id="planoTitulo">Plano orientativo de la plaza vista desde arriba: el escenario en el centro del ruedo y, alrededor, tendido bajo, tendido alto y grada</title>
         </svg>
-        <p class="plano__pie">Plano orientativo. El escenario va en el centro del ruedo y se ve desde todas las localidades a la venta.</p>
+        <p class="plano__pie">Plano orientativo, visto desde arriba. La grada queda bajo la cubierta.</p>
       </div>
       <div class="compra">
         <h2 class="titulo" id="t-entradas">Entradas</h2>
-        <p class="compra__intro">Elige zona y número de entradas. A la venta desde el <span data-dato="ventaDesde">6 de septiembre de 2027</span>.</p>
+        <p class="compra__intro">Elige zona y dinos cuántos vais. A la venta desde el <span data-dato="ventaDesde">6 de septiembre de 2027</span>.</p>
         <div class="zonas" id="zonas" role="radiogroup" aria-label="Zona"></div>
         <div class="cantidad">
           <span id="etqCantidad">Entradas</span>
@@ -203,33 +232,66 @@
           </div>
         </div>
         <div class="total"><span>Total, IVA incluido</span><strong id="total">0,00 €</strong></div>
-        <button type="button" class="boton boton--grande" id="comprar">Comprar entradas</button>
+        <button type="button" class="boton boton--grande" id="comprar">Simular la compra</button>
         <p class="nota nota--suave" data-dato="abonados"></p>
         <p class="nota nota--aviso">Venta simulada: este evento forma parte de un trabajo académico y las entradas no son reales.</p>
       </div>
     </div>
   </section>
 
-  <!-- ============ CÓMO LLEGAR ============ -->
+  
+  <section class="seccion seccion--cena" id="cena" aria-labelledby="t-cena">
+    <div class="envoltorio">
+      <div class="cena__cabeza">
+        <h2 class="titulo" id="t-cena">Quién da de cenar</h2>
+        <p>Cada uno en su sitio del ruedo. Toca un número para saber qué lleva.</p>
+      </div>
+      <div class="rejilla-cena">
+        <div class="mapa-ruedo">
+          <svg id="planoCena" viewBox="-122 -122 244 244" role="group" aria-label="Plano del ruedo con los diez puestos y las dos barras alrededor del escenario"></svg>
+          <p class="elegido" id="puestoElegido" aria-live="polite"></p>
+        </div>
+        <ol class="menu-puestos" id="menuPuestos"></ol>
+      </div>
+      <div class="barra-larga">
+        <div>
+          <h3>En las barras</h3>
+          <p data-dato="barras.texto"></p>
+        </div>
+        <ul class="barra-larga__carta" id="cartaCena"></ul>
+      </div>
+      <p class="nota nota--suave">Platos y precios orientativos. <span data-dato="barras.vaso"></span></p>
+    </div>
+  </section>
+
+  
   <section class="seccion seccion--llegar" id="como-llegar" aria-labelledby="t-llegar">
-    <figure class="llegar__foto">
-      <img src="assets/img/fachada_commons_zarateman.webp" alt="Fachada de ladrillo de la Plaza de Toros de Valladolid desde la explanada" loading="lazy" width="1280" height="960">
-      <figcaption>Foto: Zarateman, Wikimedia Commons, CC0</figcaption>
+    <figure class="barrio">
+      <svg id="planoBarrio" viewBox="-250 -230 500 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Plano del barrio: la plaza de toros, el Paseo de Zorrilla al oeste y la calle Coso al norte, por donde se entra"></svg>
+      <figcaption>Plano: © Colaboradores de OpenStreetMap y Dirección General del Catastro</figcaption>
     </figure>
     <div class="envoltorio llegar__texto">
       <h2 class="titulo" id="t-llegar">Cómo llegar</h2>
       <p class="llegar__dir">Plaza de Toros de Valladolid<br>Paseo de Zorrilla</p>
       <dl class="filas">
-        <div><dt>Entrada</dt><dd>Acceso principal por la calle Coso, con el control de entradas.</dd></div>
-        <div><dt>A pie</dt><dd>Unos 30 minutos desde la Plaza Mayor bajando por el Paseo de Zorrilla. Unos 20 desde la estación de Campo Grande.</dd></div>
+        <div><dt>Entrada</dt><dd>Por el acceso principal, en la calle Coso.</dd></div>
+        <div><dt>A pie</dt><dd>Unos 30 minutos desde la Plaza Mayor por el Paseo de Zorrilla, o unos 20 desde la estación de Campo Grande.</dd></div>
         <div><dt>Autobús</dt><dd>Líneas urbanas con parada en el Paseo de Zorrilla.</dd></div>
-        <div><dt>Coche</dt><dd>Aparcamiento subterráneo junto a la plaza, con pocas plazas: mejor a pie, en bici o en autobús.</dd></div>
-        <div><dt>Puertas</dt><dd>Ruta de las Ánimas desde las 10:00. Función: puertas a las 17:30.</dd></div>
+        <div><dt>Coche</dt><dd>El aparcamiento subterráneo de al lado tiene pocas plazas, así que mejor a pie, en bici o en autobús.</dd></div>
+        <div><dt>Puertas</dt><dd>A las 10:00 para la Ruta de las Ánimas y a las 17:30 para la función.</dd></div>
       </dl>
     </div>
   </section>
 
-  <!-- ============ BUENO SABER: ACCESIBILIDAD Y LLUVIA ============ -->
+  
+  <section class="seccion seccion--preguntas" id="preguntas" aria-labelledby="t-preguntas">
+    <div class="envoltorio rejilla-preguntas">
+      <h2 class="titulo" id="t-preguntas">Antes de<br>que preguntes</h2>
+      <div class="preguntas" id="listaPreguntas"></div>
+    </div>
+  </section>
+
+  
   <section class="seccion seccion--saber" id="bueno-saber" aria-labelledby="t-lluvia">
     <div class="envoltorio rejilla-saber">
       <div class="lluvia">
@@ -248,7 +310,7 @@
     </div>
   </section>
 
-  <!-- ============ LA PLAZA ============ -->
+  
   <section class="seccion seccion--plaza" id="la-plaza" aria-labelledby="t-plaza">
     <figure class="plaza__pano">
       <img src="assets/img/panoramica_ruedo_commons.webp" alt="Panorámica del ruedo, los tendidos y las galerías de la Plaza de Toros de Valladolid llenos de público" loading="lazy" width="2600" height="846">
@@ -256,45 +318,53 @@
     </figure>
     <div class="envoltorio plaza__texto">
       <h2 class="titulo" id="t-plaza">Un coso de 1890</h2>
-      <p>La plaza del Paseo de Zorrilla la proyectó el arquitecto Teodosio Torres y se inauguró en septiembre de 1890. Ladrillo visto, cincuenta lados, galerías de hierro bajo la teja. Esa noche, el ruedo es el escenario de Don Juan.</p>
+      <p>La proyectó el arquitecto Teodosio Torres y se inauguró en septiembre de 1890. Son cincuenta lados de ladrillo y galerías de hierro en el paseo que lleva el nombre de Zorrilla, que nació en esta ciudad en 1817.</p>
       <dl class="cifras">
         <div><dt>10.475</dt><dd>localidades en la plaza</dd></div>
-        <div><dt>8.000</dt><dd>localidades disponibles; el resto lo ocupan el escenario, la técnica y las zonas sin buena visibilidad</dd></div>
-        <div><dt>360°</dt><dd>escenario visible desde todas las localidades a la venta</dd></div>
+        <div><dt>8.000</dt><dd>localidades a la venta, con el escenario en el centro</dd></div>
+        <div><dt>360°</dt><dd>el público rodea el escenario</dd></div>
       </dl>
     </div>
   </section>
 
-  <!-- ============ EL PROYECTO ============ -->
+  
   <section class="seccion seccion--proyecto" id="proyecto" aria-labelledby="t-proyecto">
     <div class="envoltorio">
       <div class="proyecto__aviso">
-        <strong>Este evento no es real.</strong> Es el plan de proyecto de un trabajo académico. La venta de entradas tampoco es real.
+        <strong>Este evento no es real.</strong> Es un trabajo de clase y no se vende ninguna entrada.
       </div>
       <div class="rejilla-proyecto">
         <div>
           <h2 class="titulo" id="t-proyecto">Detrás<br>del telón</h2>
-          <p class="proyecto__lead">«Tenorio en el Coso» es el plan de proyecto de la asignatura Gestión II, del Máster en Ingeniería Industrial de la Universidad de Valladolid.</p>
-          <p>Planificamos el evento entero como si fuera a celebrarse: alcance, interesados, cronograma, presupuesto, contratos, riesgos y calidad. La plaza y el montaje se modelaron en 3D con Blender, y este recorrido son sus imágenes.</p>
+          <p class="proyecto__lead">«Tenorio en el Coso» es nuestro trabajo de Gestión II, en el Máster en Ingeniería Industrial de la Universidad de Valladolid.</p>
+          <p>El encargo es de Pucelywood Producciones: una única función del Tenorio en la plaza de toros, por los 210 años de Zorrilla, con ruta teatralizada por la mañana y cena y música en el ruedo por la noche. La plaza la cede Tauroemoción.</p>
+          <p>La hemos modelado en Blender, y de ahí sale el recorrido que acabas de ver.</p>
+          
         </div>
         <div>
           <ul class="equipo" id="equipo"></ul>
           <p class="proyecto__uni"><span data-dato="proyecto.asignatura">Gestión II</span>, <span data-dato="proyecto.titulacion">Máster en Ingeniería Industrial</span><br><span data-dato="proyecto.universidad">Universidad de Valladolid</span>, <span data-dato="proyecto.curso">curso 2026-2027</span></p>
         </div>
       </div>
-      <div class="modelo">
-        <figure><img src="assets/img/render_escenario.webp" alt="Render del escenario circular en el centro del ruedo, con truss de iluminación y el decorado del panteón" loading="lazy" width="1024" height="576"><figcaption>Escenario central de 360°, con truss y decorado</figcaption></figure>
-        <figure><img src="assets/img/render_trucks.webp" alt="Render de food trucks y mesas altas junto a la barrera del ruedo" loading="lazy" width="1024" height="576"><figcaption>Food trucks junto a la barrera</figcaption></figure>
-        <figure><img src="assets/img/render_barra_ruedo.webp" alt="Render de una de las dos barras del ruedo, con el rótulo Barra Tenorio en el Coso delante de los tendidos" loading="lazy" width="576" height="324"><figcaption>Una de las barras del ruedo</figcaption></figure>
+    </div>
+  </section>
+
+  
+  <section class="final" id="final" aria-labelledby="t-final">
+    <div class="final__escena">
+      <img class="final__plaza" src="assets/img/escenas/cierre.webp" alt="" loading="lazy" width="1440" height="810">
+      <div class="telon telon--izq" aria-hidden="true"></div>
+      <div class="telon telon--der" aria-hidden="true"></div>
+      <div class="bambalina" aria-hidden="true"></div>
+      <div class="final__texto">
+        <p class="final__cuenta" id="cuentaAtras"></p>
+        <h2 class="titulo-cierre" id="t-final">Don Juan ya ha confirmado.<br><i>¿Y tú?</i></h2>
+        <p class="final__fecha"><span data-dato="evento.fecha">Sábado 30 de octubre de 2027</span>, Plaza de Toros de Valladolid</p>
+        <div class="acciones acciones--centro">
+          <a class="boton" href="#entradas">Compra tu entrada</a>
+          <a class="boton boton--fantasma" href="#inicio">Volver a entrar en la plaza</a>
+        </div>
       </div>
-      <dl class="plan">
-        <div><dt>29</dt><dd>interesados analizados</dd></div>
-        <div><dt>17</dt><dd>contratos con proveedores</dd></div>
-        <div><dt>15 y 2</dt><dd>amenazas y oportunidades</dd></div>
-        <div><dt>5</dt><dd>escenarios económicos</dd></div>
-        <div><dt>8</dt><dd>indicadores de éxito</dd></div>
-        <div><dt>15</dt><dd>meses de cronograma, de noviembre de 2026 a enero de 2028</dd></div>
-      </dl>
     </div>
   </section>
 </main>
@@ -304,12 +374,13 @@
     <div>
       <p class="marca marca--pie">Tenorio <i>en el</i> Coso</p>
       <p>Trabajo académico de Gestión II, Máster en Ingeniería Industrial, Universidad de Valladolid. El evento y la venta de entradas no son reales.</p>
+      <p>Organizador en el supuesto del trabajo: Pucelywood Producciones.</p>
     </div>
     <div>
       <h3>Imágenes</h3>
       <ul class="creditos">
-        <li>Recorrido y renders: modelo 3D del equipo en Blender.</li>
-        <li>Fachada: Zarateman, <a href="https://commons.wikimedia.org/wiki/File:Valladolid_-_Plaza_de_Toros.jpg" rel="noopener" target="_blank">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" rel="noopener" target="_blank">CC0</a>.</li>
+        <li>Recorrido: modelo 3D del equipo en Blender.</li>
+        <li>Edificios y calles del entorno: © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">Colaboradores de OpenStreetMap</a> y Dirección General del Catastro.</li>
         <li>Panorámica del ruedo: Rastrojo (D•ES), <a href="https://commons.wikimedia.org/wiki/File:Interior_de_la_Plaza_de_toros_de_Valladolid.jpg" rel="noopener" target="_blank">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="noopener" target="_blank">CC BY-SA 4.0</a>.</li>
       </ul>
     </div>
@@ -325,7 +396,7 @@
   <p class="pie__estado" id="estadoImagenes"></p>
 </footer>
 
-<!-- Diálogo de compra simulada -->
+
 <dialog class="dialogo" id="dialogoCompra" aria-labelledby="dialogoTitulo">
   <form method="dialog">
     <p class="dialogo__pre">Venta simulada</p>
@@ -336,12 +407,14 @@
   </form>
 </dialog>
 
-<script src="js/datos.js?v=dd8cbc85"></script>
+<script src="js/datos.js?v=12222251"></script>
 <script src="js/vendor/gsap.min.js"></script>
 <script src="js/vendor/ScrollTrigger.min.js"></script>
 <script src="js/vendor/ScrollToPlugin.min.js"></script>
 <script src="js/vendor/lenis.min.js"></script>
-<script src="js/contenido.js?v=dd8cbc85"></script>
-<script src="js/recorrido.js?v=dd8cbc85"></script>
+<script src="js/mapa.js?v=12222251"></script>
+<script src="js/contenido.js?v=12222251"></script>
+<script src="js/recorrido.js?v=12222251"></script>
+<script src="js/secciones.js?v=12222251"></script>
 </body>
 </html>
