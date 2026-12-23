@@ -240,6 +240,7 @@
         } else if (ev.tipo === "quieto") {
           ev.b._quieto = { u0: u, u1: u + durPausa(ev.b) };
           u = ev.b._quieto.u1;
+          f = Math.max(f, Math.min(T.n, +ev.b.getAttribute("data-hasta") || f)); // con data-hasta, la imagen sigue avanzando mientras se lee
           puntos.push({ u: u, t: ti, f: f });
         } else {
           var dv = parseFloat(versoEl.getAttribute("data-pausa")) || AJUSTES.pausaVerso;
@@ -253,7 +254,8 @@
       tramosU.push({ u0: u0, u1: u });
     });
 
-    // Bloques de texto -> ventana de visibilidad
+    // Bloques de texto -> ventana de visibilidad (data-fundido: lo que tarda en aparecer e irse, si no es lo normal)
+    var fundidoDe = function (b) { return parseFloat(b.getAttribute("data-fundido")) || AJUSTES.fundido; };
     var vis = bloques.map(function (b) {
       var num = b._tramo;
       var ti = M.tramos.findIndex(function (T) { return T.num === num; });
@@ -269,14 +271,14 @@
 
     // Huecos entre un texto y el siguiente: en cada uno sale su frase de paso (datos.js)
     var ventanas = vis.map(function (v) {
-      return { id: v.el.getAttribute("data-id") || v.el.getAttribute("data-parada"), u0: v.u0, u1: v.u1 };
+      return { id: v.el.getAttribute("data-id") || v.el.getAttribute("data-parada"), u0: v.u0, u1: v.u1, fu: fundidoDe(v.el) };
     }).filter(function (v) { return v.u1 > 0; });
-    if (verso) ventanas.push({ id: "verso", u0: verso.u0, u1: verso.u1 });
+    if (verso) ventanas.push({ id: "verso", u0: verso.u0, u1: verso.u1, fu: AJUSTES.fundido });
     ventanas.sort(function (a, b) { return a.u0 - b.u0; });
     var huecos = [];
     for (var h = 0; h < ventanas.length - 1; h++) {
       var fr = D.frases && D.frases[ventanas[h].id];
-      if (fr) huecos.push({ u0: ventanas[h].u1 + AJUSTES.fundido, u1: ventanas[h + 1].u0 - AJUSTES.fundido, texto: fr.texto, cita: fr.cita || "" });
+      if (fr) huecos.push({ u0: ventanas[h].u1 + ventanas[h].fu, u1: ventanas[h + 1].u0 - ventanas[h + 1].fu, texto: fr.texto, cita: fr.cita || "" });
     }
     // Encuadre en vertical: parte de la imagen que se ve en cada parada
     var focos = [];
@@ -286,6 +288,7 @@
       if (x != null) focos.push({ u: v.u0, x: x }, { u: v.u1, x: x });
     });
 
+    vis.forEach(function (v) { v.fu = fundidoDe(v.el); });
     return { U: u, puntos: puntos, pausas: pausas, verso: verso, tramosU: tramosU, vis: vis, huecos: huecos, focos: focos, ventanas: ventanas };
   }
 
@@ -746,7 +749,7 @@
     // Textos
     var F = AJUSTES.fundido;
     plan.vis.forEach(function (v) {
-      var a;
+      var a, F = v.fu;
       if (v.u0 <= 0.001 && u < v.u1) a = 1;                      // portada: visible desde el principio
       else a = Math.min(suave((u - (v.u0 - F)) / F), 1 - suave((u - v.u1) / F));
       if (v.a === a) return;
@@ -830,14 +833,14 @@
   }
   function posTramo(t) {
     var p = plan.pausas.filter(function (q) { return q.t === t; })[0];
-    // La caída del telón no tiene pausa propia: se va a la mitad de su texto
+    // La caída del telón no tiene pausa propia: se va a su texto
     var tel = $$('.bloque[data-id="telon"]').some(function (b) { return +b.getAttribute("data-tramo") === t + 1; });
     if (!p && tel) return posTelon();
     return posU(p ? p.u0 + (p.u1 - p.u0) * 0.45 : plan.tramosU[t].u0 + 0.01);
   }
   function posTelon() {
     var v = plan.ventanas.filter(function (q) { return q.id === "telon"; })[0];
-    return v ? posU(v.u0 + (v.u1 - v.u0) * 0.5) : 0;
+    return v ? posU(v.u0 + (v.u1 - v.u0) * 0.95) : 0; // al final del texto, cuando ya asoma el ruedo
   }
   function paradas() {
     var lista = plan.pausas.map(function (p) { return p.u0 < 0.01 ? 0 : posU(p.u0 + (p.u1 - p.u0) * 0.45); });
@@ -925,7 +928,7 @@
   }
   function parar() { if (!auto) return; gsap.ticker.remove(auto.paso); auto = null; pintarSolo(); }
   // Segundos que se queda cada texto en pantalla cuando el recorrido va solo
-  var SEGUNDOS = { inicio: 6, entradas: 9, acceso: 12, animas: 20, puertas: 10, funcion: 6, verso: 9, obra: 18, telon: 4, puestos: 14, barras: 14, dj: 7, cierre: 8 };
+  var SEGUNDOS = { inicio: 6, entradas: 9, acceso: 12, animas: 20, puertas: 10, funcion: 6, verso: 9, obra: 18, telon: 3, puestos: 14, barras: 14, dj: 7, cierre: 8 };
   function arrancar() {
     if (auto) return;
     if (scrollY > trigger.end - 4) irDirecto(0);
@@ -1116,7 +1119,7 @@
     bombear();
     setTimeout(function () { if (!listo && cargadas) abrir(); }, 10000);
     setTimeout(function () { if (!listo) estadoCarga.textContent = "La conexión va lenta, un momento"; }, 8000);
-    setTimeout(function () { if (!listo && !cargadas) fallo("No llegan las imágenes del recorrido. Comprueba la carpeta assets\\frames."); }, 45000);
+    setTimeout(function () { if (!listo && !cargadas) fallo("El recorrido no ha podido cargarse. Recarga la página o sigue bajando para ver el programa."); }, 45000);
     if (base.indexOf("ejemplo") >= 0) document.documentElement.setAttribute("data-ejemplo", "");
     // index.html?parada=N abre directamente en la parada N (0 = portada)
     var qp = null;
@@ -1140,6 +1143,6 @@
     }
   }).catch(function (err) {
     console.error(err);
-    fallo("No se encuentran las imágenes del recorrido. Abre la web con abrir_web.bat.");
+    fallo("El recorrido no ha podido cargarse. Recarga la página o sigue bajando para ver el programa.");
   });
 })();
