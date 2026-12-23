@@ -17,7 +17,7 @@
     pantallasPorImagen: 15 / 1167, // scroll que ocupa cada imagen: si un tramo gana imágenes, los demás no cambian de ritmo
     minimoPorTramo: 1.1,       // pantallas mínimas por tramo
     pausa: 0.5,                // pantallas que dura cada parada (un bloque puede pedir otra con data-pausa)
-    pausaVerso: 1.3,           // pantallas que duran los versos entre la función y la obra
+    pausaVerso: 0.95,          // pantallas que duran los versos entre la función y la obra
     fundido: 0.22,             // pantallas que tarda un texto en aparecer o irse
     horaFinal: "01:00",        // hora al final del recorrido
     cargasSimultaneas: 6,      // descargas a la vez
@@ -25,6 +25,9 @@
     ventanaAtras: 10,          // y por detrás
     margenLiberar: 16,         // se liberan las que quedan más lejos que esto
     decodSimultaneas: 4,       // imágenes que se descomprimen a la vez
+    lenta: 1.5e6,              // por debajo de estos bytes por segundo se piden las imágenes ligeras (12 Mb/s)
+    lejos: 8,                  // si la imagen más cercana está a más de esto, se considera que falta
+    esperaTecla: 5000,         // lo máximo que espera una tecla a que llegue la imagen de la parada (ms)
     rutas: ["assets/frames/"],
     // En pantallas pequeñas (móvil) se cargan las mismas imágenes a 1280x720
     movil: { ruta: "assets/frames_movil/", resolucion: [1280, 720] }
@@ -217,6 +220,12 @@
         var ex = versoEl.getAttribute("data-entre").split(" ").map(function (id) { return porId[id]; });
         if (ex[0] && ex[1] && ex[0].num === T.num && ex[1].num === T.num) eventos.push({ f: Math.round(ex[0].f + (ex[1].f - ex[0].f) * 0.88), tipo: "verso" }); // cerca de la obra, que ya es de noche
       }
+      // Textos sin parada propia que salen con una imagen concreta (data-imagen): la imagen espera mientras se leen
+      bloques.forEach(function (b) {
+        if (b._tramo === T.num) b._quieto = null;
+        var fi = b._tramo === T.num && !b.hasAttribute("data-parada") ? +b.getAttribute("data-imagen") : 0;
+        if (fi >= 1 && fi <= T.n) eventos.push({ f: fi, tipo: "quieto", b: b });
+      });
       eventos.sort(function (a, b) { return a.f - b.f || (a.j === "inicio" ? -1 : b.j === "inicio" ? 1 : 0); });
 
       eventos.forEach(function (ev) {
@@ -228,10 +237,14 @@
           pausas.push({ t: ti, num: T.num, j: ev.j, u0: u, u1: u + dp, f: f, b: ev.b || null });
           u += dp;
           puntos.push({ u: u, t: ti, f: f });
+        } else if (ev.tipo === "quieto") {
+          ev.b._quieto = { u0: u, u1: u + durPausa(ev.b) };
+          u = ev.b._quieto.u1;
+          puntos.push({ u: u, t: ti, f: f });
         } else {
           var dv = parseFloat(versoEl.getAttribute("data-pausa")) || AJUSTES.pausaVerso;
           verso = { u0: u, u1: u + dv };
-          u += dv + 0.37; // la imagen espera a que se vayan los versos
+          u += dv + 0.25; // la imagen espera a que se vayan los versos
           puntos.push({ u: u, t: ti, f: f });
         }
       });
@@ -245,6 +258,7 @@
       var num = b._tramo;
       var ti = M.tramos.findIndex(function (T) { return T.num === num; });
       if (ti < 0) return { el: b, u0: -9, u1: -9 };
+      if (b._quieto) return { el: b, u0: b._quieto.u0, u1: b._quieto.u1 };
       if (b.hasAttribute("data-parada")) {
         var p = pausas.filter(function (q) { return q.b === b; })[0];
         if (p) return { el: b, u0: p.u0, u1: p.u1, pausa: p };
@@ -325,9 +339,9 @@
     var T = M.tramos[t], n = String(i + 1);
     while (n.length < 4) n = "0" + n;
     // Con servidor, la fecha del manifiesto va en la dirección: al cambiar los fotogramas no salen los viejos de la caché
-    return base + T.carpeta + "/" + n + "." + T.formato + (M.version && location.protocol !== "file:" ? "?v=" + M.version : "");
+    return (ligero ? AJUSTES.movil.ruta : base) + T.carpeta + "/" + n + "." + T.formato + (M.version && location.protocol !== "file:" ? "?v=" + M.version : "");
   }
-  var cola = [], enCurso = 0, cargadas = 0, totalImgs = 0;
+  var cola = [], urgentes = [], enCurso = 0, cargadas = 0, totalImgs = 0;
   var offs = [];            // índice global de la primera imagen de cada tramo
   var bms = {}, decod = {}, decodEnCurso = 0, gActual = 0, dir = 1;
   var intentos = {};        // reintentos por imagen (descargas o decodificaciones fallidas)
@@ -335,8 +349,23 @@
   function reintentar(t, i) {
     var k = t + "_" + i;
     intentos[k] = (intentos[k] || 0) + 1;
-    if (intentos[k] > 3) return;
-    setTimeout(function () { cola[t].push(i); bombear(); }, 1000 * intentos[k]);
+    if (intentos[k] > 6) return;
+    setTimeout(function () { cola[t][0].push(i); bombear(); }, Math.min(8000, 1000 * intentos[k]));
+  }
+
+  /* Conexión lenta: se mide lo que llega y, si es poco, el resto se pide a 1280x720 (la mitad de peso) */
+  var ligero = false, medida = { bytes: 0, t: 0 };
+  function medirRed(bytes, msCuerpo) {
+    if (ligero || base !== AJUSTES.rutas[0] || rutaForzada) return;
+    var ms = performance.now() - medida.t;
+    medida.bytes += bytes;
+    // La primera viene sola: si ya baja a menos de 7 Mb/s, las siguientes se piden ligeras.
+    // Después se mira cada 3 MB o cada 4 segundos, porque hay varias descargas a la vez.
+    var pronto = !cargadas && bytes / Math.max(1, msCuerpo) * 1000 < 0.6 * AJUSTES.lenta;
+    if (!pronto && !cargadas) { medida.bytes = 0; medida.t = performance.now(); return; }
+    if (!pronto && medida.bytes < 3e6 && ms < 4000) return;
+    if (pronto || medida.bytes / ms * 1000 < AJUSTES.lenta) { ligero = true; document.documentElement.setAttribute("data-frames", "ligeros"); }
+    medida.bytes = 0; medida.t = performance.now();
   }
   function gIdx(t, i) { return offs[t] + i; }
   function tiDe(g) {
@@ -344,15 +373,17 @@
     return { t: 0, i: 0 };
   }
   function prepararColas() {
-    // Para cada tramo, orden progresivo: 1 de cada 8, luego 4, 2 y todas.
-    cola = M.tramos.map(function (T) {
-      var orden = [], visto = {};
-      if (T.disp) return T.disp.slice();
-      [8, 4, 2, 1].forEach(function (paso) {
+    // Primero la imagen de cada parada; después, en cada tramo, 1 de cada 8, luego 4, 2 y todas.
+    urgentes = []; cola = M.tramos.map(function (T, t) {
+      var visto = {};
+      if (T.disp) return [T.disp.slice(), [], [], []];
+      T.paradas.forEach(function (f) { if (!visto[f - 1]) { visto[f - 1] = 1; urgentes.push({ t: t, i: f - 1 }); } });
+      return [8, 4, 2, 1].map(function (paso) {
+        var orden = [];
         for (var i = 0; i < T.n; i += paso) if (!visto[i]) { visto[i] = 1; orden.push(i); }
         if (!visto[T.n - 1]) { visto[T.n - 1] = 1; orden.push(T.n - 1); }
+        return orden;
       });
-      return orden;
     });
     imgs = M.tramos.map(function (T) { return new Array(T.n); });
     listas = M.tramos.map(function (T) { return new Array(T.n); });
@@ -372,18 +403,34 @@
     return mejor;
   }
   function siguienteTrabajo() {
-    // Prioridad: tramo actual, el siguiente, el anterior y luego el resto en orden.
-    var orden = [actual.t, actual.t + 1, actual.t - 1];
+    // Prioridad: 1 de cada 8 del tramo actual, las paradas, 1 de cada 8 de todos los tramos
+    // y luego el resto. Tramos: el actual, el siguiente, el anterior y los demás en orden.
+    // Dentro de cada lista, la más cercana a donde está el visitante.
+    if (!cargadas && !gActual && cola[0][0][0] === 0) return { t: 0, i: cola[0][0].shift() };
+    var orden = [actual.t, actual.t + 1, actual.t - 1], n, o, t;
     for (var k = 0; k < M.tramos.length; k++) orden.push(k);
-    for (var o = 0; o < orden.length; o++) {
-      var t = orden[o];
-      if (t < 0 || t >= cola.length) continue;
-      if (cola[t].length) return { t: t, i: cola[t].shift() };
+    var saca = function (t, n) {
+      var L = cola[t] && cola[t][n], m = 0;
+      if (!L || !L.length) return null;
+      for (var j = 1; j < L.length; j++) if (Math.abs(gIdx(t, L[j]) - gActual) < Math.abs(gIdx(t, L[m]) - gActual)) m = j;
+      return { t: t, i: L.splice(m, 1)[0] };
+    };
+    var job = saca(actual.t, 0);
+    if (job) return job;
+    if (urgentes.length) {
+      var u = 0;
+      for (n = 1; n < urgentes.length; n++) if (Math.abs(gIdx(urgentes[n].t, urgentes[n].i) - gActual) < Math.abs(gIdx(urgentes[u].t, urgentes[u].i) - gActual)) u = n;
+      return urgentes.splice(u, 1)[0];
     }
+    for (o = 0; o < orden.length; o++) if ((job = saca(orden[o], 0))) return job;
+    if (!conEsqueleto) { conEsqueleto = true; document.body.classList.remove("armando"); imagenesDeParadas(); }
+    for (o = 0; o < orden.length; o++) for (n = 1; n < 4; n++) if ((job = saca(orden[o], n))) return job;
     return null;
   }
+  var conEsqueleto = false; // ya está pedida 1 de cada 8 imágenes de todo el recorrido
   function bombear() {
-    while (enCurso < AJUSTES.cargasSimultaneas) {
+    // La primera imagen va sola, para que se vea cuanto antes
+    while (enCurso < (cargadas || intentos["0_0"] ? AJUSTES.cargasSimultaneas : 1)) {
       var job = siguienteTrabajo();
       if (!job) return;
       enCurso++;
@@ -405,10 +452,16 @@
   }
   function cargarUna(t, i) {
     if (modoBlob) {
-      fetch(ruta(t, i)).then(function (r) {
+      // Si una descarga se queda colgada, se corta a los 40 s y se vuelve a pedir
+      var corte = window.AbortController ? new AbortController() : null;
+      var reloj40 = setTimeout(function () { if (corte) corte.abort(); }, 40000);
+      var tCuerpo = 0;
+      if (!medida.t) medida.t = performance.now();
+      fetch(ruta(t, i), { signal: corte ? corte.signal : undefined, priority: cargadas ? "auto" : "high" }).then(function (r) {
         if (!r.ok) throw new Error(r.status);
+        tCuerpo = performance.now();
         return r.blob();
-      }).then(function (b) { terminada(t, i, b); }, function () { terminada(t, i, null); });
+      }).then(function (b) { clearTimeout(reloj40); medirRed(b.size, performance.now() - tCuerpo); terminada(t, i, b); }, function () { clearTimeout(reloj40); terminada(t, i, null); });
       return;
     }
     var im = new Image();
@@ -441,19 +494,24 @@
     var L = limites(), m = VENT.m;
     Object.keys(bms).forEach(function (k) {
       k = +k;
-      if (k < L[0] - m || k > L[1] + m) { bms[k].close(); delete bms[k]; }
+      if ((k < L[0] - m || k > L[1] + m) && k !== apoyo) { bms[k].close(); delete bms[k]; }
     });
     var del = VENT.del, atr = VENT.atr;
+    // Si todavía no ha llegado ninguna de alrededor, se usa la más cercana del mismo tramo
+    var pt = tiDe(gActual), ci = cercana(pt.t, pt.i);
+    apoyo = ci >= 0 && Math.abs(ci - pt.i) > atr ? gIdx(pt.t, ci) : -1;
+    if (apoyo >= 0) pedirBitmap(apoyo);
     for (var d = 0; d <= del && decodEnCurso < AJUSTES.decodSimultaneas; d++) {
       pedirBitmap(gActual + dir * d);
       if (d % 2 === 1 && (d + 1) / 2 <= atr) pedirBitmap(gActual - dir * ((d + 1) / 2));
     }
   }
+  var apoyo = -1;
   function opcionesBitmap() {
     var r = M.resolucion;
     if (!r || !r[0]) return undefined;
     var s = Math.max(lienzo.width / r[0], lienzo.height / r[1]);
-    if (s > 0.9) return undefined; // el lienzo es igual o mayor: sin redimensionar
+    if (s > 0.6) return undefined; // en ordenadores se pinta la imagen entera: reducirla antes daba tirones
     return { resizeWidth: Math.round(r[0] * s), resizeHeight: Math.round(r[1] * s), resizeQuality: "high" };
   }
   function pedirBitmap(g) {
@@ -467,10 +525,10 @@
       if (gen !== generacion) { bm.close(); ventana(); return; }
       if ((!M.resolucion || !M.resolucion[0]) && !op) { M.resolucion = [bm.width, bm.height]; ajustarLienzo(); }
       var L = limites(), m = VENT.m;
-      if (g < L[0] - m || g > L[1] + m) bm.close();
+      if ((g < L[0] - m || g > L[1] + m) && g !== apoyo) bm.close();
       else {
         bms[g] = bm;
-        if (Math.abs(g - gActual) <= VENT.atr) pedirDibujo();
+        if (Math.abs(g - gActual) <= VENT.atr || g === apoyo) pedirDibujo();
       }
       if (!listo) progresoCarga();
       ventana();
@@ -495,7 +553,8 @@
     barraCarga.style.transform = "scaleX(" + p.toFixed(3) + ")";
     var primera = modoBlob ? cercanaBitmap(gActual) >= 0 : Lt.some(Boolean);
     var hayAlguna = cargadas > 0;
-    if ((p >= 1 && primera) || (hayAlguna && performance.now() - t0 > 6000)) abrir();
+    // Con una conexión lenta no se espera a tanto: basta con la primera imagen y 1,5 segundos
+    if (primera && (p >= 1 || performance.now() - t0 > 1500) || (hayAlguna && performance.now() - t0 > 6000)) abrir();
   }
   function abrir() {
     if (listo) return;
@@ -540,8 +599,21 @@
       if (bms[g - dir * d]) return g - dir * d;
       if (bms[g + dir * d]) return g + dir * d;
     }
-    return -1;
+    return apoyo >= 0 && bms[apoyo] ? apoyo : -1;
   }
+  // ¿Falta la imagen del punto u? Vale si hay una a menos de 8 (AJUSTES.lejos)
+  function falta(u) {
+    var e = estadoEn(u), i = Math.max(0, Math.min(M.tramos[e.t].n - 1, Math.round(e.f) - 1)), c = cercana(e.t, i);
+    return M.tramos[e.t].disp || (c >= 0 && Math.abs(c - i) <= AJUSTES.lejos) ? null : { t: e.t, i: i };
+  }
+  var avisoCarga = $("#avisoCarga"), faltaDesde = 0;
+  setInterval(function () {
+    if (!listo && plan) progresoCarga();
+    if (!avisoCarga || !plan || !listo) return;
+    var f = esperando || (trigger && scrollY <= trigger.end && falta(actual.u));
+    faltaDesde = f ? faltaDesde || performance.now() : 0;
+    avisoCarga.hidden = !f || performance.now() - faltaDesde < 350;
+  }, 150);
   var fundidoMovil = null, foco = { x: 0.5 };
   function pintar(fuente, iw, ih) {
     var cw = lienzo.width, ch = lienzo.height;
@@ -800,6 +872,23 @@
     if (lenis && !reducido) lenis.scrollTo(y, { duration: rapido ? Math.min(dur, 1.6) : dur, easing: function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; } });
     else window.scrollTo(0, y);
   }
+  // Las teclas no pasan a una parada hasta que ha llegado su imagen (como mucho, 5 segundos)
+  var esperando = null;
+  function irCuandoEste(y) {
+    var f = y <= trigger.end ? falta(Math.max(0, (y - trigger.start) / (trigger.end - trigger.start || 1)) * plan.U) : null;
+    if (!f) { esperando = null; irA(y); return; }
+    var L = cola[f.t], n, k, turno = esperando = { y: y }, t1 = performance.now();
+    // Se pone la primera de la lista, si no estaba ya pidiéndose
+    for (n = 0; n < 4; n++) if ((k = L[n].indexOf(f.i)) >= 0) { L[n].splice(k, 1); urgentes.push({ t: f.t, i: f.i }); }
+    var j = urgentes.filter(function (q) { return q.t === f.t && Math.abs(q.i - f.i) <= AJUSTES.lejos; })[0];
+    if (j) { urgentes.splice(urgentes.indexOf(j), 1); enCurso++; cargarUna(j.t, j.i); }
+    (function mira() {
+      if (esperando !== turno) return;
+      var c = cercana(f.t, f.i);
+      if ((c >= 0 && Math.abs(c - f.i) <= AJUSTES.lejos) || performance.now() - t1 > AJUSTES.esperaTecla) { esperando = null; irA(y); return; }
+      setTimeout(mira, 80);
+    })();
+  }
   function teclado(ev) {
     if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
     var tag = (document.activeElement && document.activeElement.tagName) || "";
@@ -823,7 +912,8 @@
     else { for (var j = L.length - 1; j >= 0; j--) if (L[j] < y - 8) { dest = L[j]; break; } if (dest === null) dest = 0; }
     if (dest === null) return;
     ev.preventDefault();
-    irA(dest);
+    if (esperando && esperando.y === dest) return;
+    irCuandoEste(dest);
   }
 
   /* ---------------- Recorrido automático: avanza solo y frena en los textos ---------------- */
@@ -842,6 +932,7 @@
     var u = scrollY <= trigger.end ? actual.u : 0, v = 0, antes = performance.now();
     auto = { paso: function () {
       var ahora = performance.now(), dt = Math.min(0.1, (ahora - antes) / 1000); antes = ahora;
+      if (falta(Math.min(plan.U, u + 0.12))) { v = 0; return; } // la imagen que viene no ha llegado: espera
       var q = plan.ventanas.filter(function (w) { return u > w.u0 - 0.1 && u < w.u1; })[0];
       var frase = plan.huecos.filter(function (h) { return u > h.u0 && u < h.u1; })[0];
       var meta = q ? (q.u1 - q.u0 + 0.1) / (SEGUNDOS[q.id] || 8) : frase ? Math.min(0.42, (frase.u1 - frase.u0) / 4.5) : 0.42; // cada frase, unos 4,5 segundos
@@ -860,10 +951,12 @@
   function medir() {
     recorridoEl.style.height = Math.round((plan.U + 1) * innerHeight) + "px";
   }
+  // Rueda: cada golpe avanza según el alto, para que en 4K no haga falta el doble y en ventanas bajas no salte
+  function rueda() { return Math.max(0.9, 1.1 * innerHeight / 1080); }
   function montarScroll() {
     gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
     if (!reducido && window.Lenis) {
-      lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9 });
+      lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: rueda() });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
       gsap.ticker.lagSmoothing(0);
@@ -926,6 +1019,7 @@
 
     var tRes = null, uG = null, yFuera = null;
     window.addEventListener("resize", function () {
+      if (lenis && lenis.virtualScroll && lenis.virtualScroll.options) lenis.virtualScroll.options.wheelMultiplier = rueda();
       // Se guarda dónde estaba el visitante para volver al mismo punto con la altura nueva
       if (uG === null && yFuera === null) {
         var fin = trigger.end;
@@ -1014,14 +1108,15 @@
     document.documentElement.setAttribute("data-calidad", String(M.calidad).toLowerCase());
     plan = construirPlan();
     prepararColas();
-    imagenesDeParadas();
+    if (modoBlob) document.body.classList.add("armando"); else imagenesDeParadas(); // con servidor se cambian cuando ya está pedido lo importante
     gActual = real(0);
     montarRail();
     ajustarLienzo();
     montarScroll();
     bombear();
     setTimeout(function () { if (!listo && cargadas) abrir(); }, 10000);
-    setTimeout(function () { if (!listo && !cargadas) fallo("No llegan las imágenes del recorrido. Comprueba la carpeta assets\\frames."); }, 20000);
+    setTimeout(function () { if (!listo) estadoCarga.textContent = "La conexión va lenta, un momento"; }, 8000);
+    setTimeout(function () { if (!listo && !cargadas) fallo("No llegan las imágenes del recorrido. Comprueba la carpeta assets\\frames."); }, 45000);
     if (base.indexOf("ejemplo") >= 0) document.documentElement.setAttribute("data-ejemplo", "");
     // index.html?parada=N abre directamente en la parada N (0 = portada)
     var qp = null;

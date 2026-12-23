@@ -6,7 +6,7 @@
  ],
  "formato": "webp",
  "fps_referencia": 24,
- "generado": "2026-12-22T13:28",
+ "generado": "2026-12-23T10:17",
  "nota": "Cada tramo va del primer al último fotograma, ambos incluidos: la última imagen de un tramo es igual a la primera del siguiente. 'paradas' son números de imagen dentro del tramo (desde 1) u objetos {imagen, id, lado}: la imagen exacta de la parada y el data-id del bloque de texto de la web.",
  "movil": "assets/frames_movil/ (mismos nombres, 1280x720)",
  "tramos": [
@@ -150,17 +150,17 @@
    "carpeta": "assets/frames/t8_subida",
    "titulo": "La plaza iluminada",
    "hora": null,
-   "imagenes": 71,
+   "imagenes": 119,
    "paradas": [
     {
-     "imagen": 71,
+     "imagen": 119,
      "id": "cierre"
     }
    ],
    "frase": "Tenorio en el Coso. Un día entero de teatro, gastronomía y música.",
    "fotogramas_animacion": [
     1090,
-    1160
+    1208
    ]
   }
  ]

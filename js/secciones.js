@@ -55,10 +55,24 @@
     l.rel = "prefetch"; l.href = url; l.onload = si;
     document.head.appendChild(l);
   }
+  /* En la web pública la presentación se abre en el visor de PowerPoint de Microsoft, sin
+     descargar nada, y al lado queda el enlace para bajarla (el visor admite hasta 10 MB).
+     En el ordenador, sin internet, ese visor no funciona: el botón abre el archivo. */
+  function presentacion() {
+    var url = new URL(docs.presentacion, document.baseURI), publica = location.protocol === "https:" && !/^(localhost|127\.|\[::1\])/.test(location.host);
+    // La versión de la página va en la dirección: así el visor no enseña una copia antigua
+    var guion = document.querySelector('script[src*="secciones.js"]'), v = /\?v=\d+/.exec(guion ? guion.src : "");
+    $$('[data-doc="presentacion"]').forEach(function (a) {
+      if (publica) a.href = "https://view.officeapps.live.com/op/embed.aspx?src=" + encodeURIComponent(url.href + (v ? v[0] : ""));
+      else { a.textContent = "Abrir la presentación (PowerPoint)"; a.removeAttribute("target"); a.setAttribute("download", url.pathname.split("/").pop()); }
+    });
+    if (publica) $$('[data-doc="powerpoint"]').forEach(function (a) { a.href = url.href; a.hidden = false; });
+  }
   var docs = (window.TENORIO && window.TENORIO.documentos) || {};
   if (docs.mostrar) ["informe", "presentacion"].forEach(function (id) {
     if (docs[id]) existe(docs[id], function () {
       $$('[data-doc="' + id + '"]').forEach(function (a) { a.href = docs[id]; a.hidden = false; a.parentNode.hidden = false; });
+      if (id === "presentacion") presentacion();
       if (window.ScrollTrigger) ScrollTrigger.refresh();
     });
   });

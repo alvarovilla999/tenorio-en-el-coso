@@ -61,7 +61,7 @@ barras: {
       { nombre: "Calimocho",       precio: 5.00 },
       { nombre: "Combinado",       precio: 8.00 }
     ],
-    vaso: "El vaso es reutilizable y lleva un depósito que recuperas al devolverlo en las barras o en los puestos."
+    vaso: "El vaso es reutilizable, cuesta 1 € y te lo llevas de recuerdo."
   },
 
 horasTramos: {
@@ -102,8 +102,8 @@ frases: {
   },
 
 focoMovil: {
-    inicio: 0.34, entradas: 0.18, acceso: 0.79, animas: 0.72, puertas: 0.7, funcion: 0.44, verso: 0.66, obra: 0.66,
-    puestos: 0.78, barras: 0.68, dj: 0.23, cierre: 0.46
+    inicio: 0.34, entradas: 0.18, acceso: 0.79, animas: 0.52, puertas: 0.7, funcion: 0.44, verso: 0.66, obra: 0.66,
+    puestos: 0.78, barras: 0.68, dj: 0.23, cierre: 0.5
   },
 
 portada: {
@@ -129,7 +129,7 @@ documentos: {
     { p: "¿Cuándo salen a la venta las entradas?", r: "El 6 de septiembre de 2027. Puedes llevarte hasta 8 por compra." },
     { p: "Soy abonado de la Feria de San Lorenzo", r: "Entonces tienes una entrada gratis. Canjéala en taquilla hasta el 24 de octubre." },
     { p: "¿Hay que pagar la Ruta de las Ánimas?", r: "No, es gratis y puede venir cualquiera, aunque no tenga entrada para la función. Dura media hora y va en grupos de hasta 25 personas. Por la mañana el primero sale a las 10:00 y el último, a las 13:30. Por la tarde, de las 15:00 a las 16:00. Reserva tu turno donde se compran las entradas. Si quedan plazas, se dan en la puerta." },
-    { p: "¿Qué hago con el vaso?", r: "Es reutilizable y lleva un depósito. Lo devuelves en las barras o en los puestos y lo recuperas." },
+    { p: "¿Qué hago con el vaso?", r: "Llévatelo a casa de recuerdo. Cuesta 1 €, sin depósito, y es reutilizable." },
     { p: "¿Puedo bajar al ruedo cuando acabe?", r: "Sí, con tu entrada. El paso se controla en la puerta y, si el ruedo está lleno, puedes esperar en el tendido hasta que salga gente." },
     { p: "Si cambia la fecha y no puedo ir, ¿me devolvéis el dinero?", r: "Sí. Si te avisamos el viernes, pídelo antes de las 14:00 del sábado 30. Si el cambio se decide el mismo sábado, tienes hasta las 14:00 del domingo 31." }
   ],
