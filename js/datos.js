@@ -113,8 +113,8 @@ portada: {
 
 documentos: {
     mostrar: true,
-    informe: "documentos/Plan_de_Proyecto_Tenorio.pdf",
-    presentacion: "documentos/Presentacion_Tenorio.pptx"
+    informe: "documentos/Plan_de_Proyecto_Tenorio_Grupo_2L_Equipo_3.pdf",
+    presentacion: "documentos/Presentacion_Tenorio_Grupo_2L_Equipo_3.pptx"
   },
 
   lluvia: {
