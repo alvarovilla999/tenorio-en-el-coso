@@ -113,7 +113,7 @@ portada: {
 
 documentos: {
     mostrar: true,
-    informe: "documentos/Informe_Tenorio.pdf",
+    informe: "documentos/Plan_de_Proyecto_Tenorio.pdf",
     presentacion: "documentos/Presentacion_Tenorio.pptx"
   },
 
