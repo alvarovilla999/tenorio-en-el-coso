@@ -570,13 +570,14 @@ html[data-diagnostico] .pie__estado { display: block; }
 .boleto__datos dt { font: 500 1.35cqw/1.3 var(--sans); color: #eadbc0; }
 .boleto__datos dd { font: 400 3.1cqw/1.1 var(--serif); font-variant-numeric: lining-nums; }
 .boleto__matriz { position: absolute; left: var(--corte); right: 0; top: 0; bottom: 0; padding: 3.2cqw 2cqw 2.2cqw 2.4cqw; display: flex; flex-direction: column; border-left: 0.28cqw dotted rgba(248, 238, 219, 0.75);
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--zona) 62%, rgba(14, 6, 12, 0.9)), color-mix(in srgb, var(--zona) 26%, rgba(14, 6, 12, 0.72))); text-shadow: 0 0.1cqw 0.6cqw rgba(0, 0, 0, 0.6); }
-.boleto__mzona { font: 400 2.7cqw/1.05 var(--serif); margin-bottom: 1cqw !important; }
+  background: var(--matriz); text-shadow: 0 0.1cqw 0.6cqw rgba(0, 0, 0, 0.6); }
+.boleto__mzona { font: 400 2.7cqw/1.05 var(--serif); margin-bottom: 0.3cqw !important; }
+.boleto__mpers { font: italic 400 1.75cqw/1.2 var(--serif); margin-bottom: 1cqw !important; }
 .boleto__mfila { font: 600 1.7cqw/1.4 var(--sans); }
 .boleto__barras { width: 100%; height: 8cqw; margin-top: auto; padding: 0.8cqw; border-radius: 0.4cqw; background: #f8eedb; fill: #160a10; }
 .boleto__num { font: 500 1.2cqw/1.3 var(--sans); letter-spacing: 0.04em; margin-top: 0.7cqw !important; white-space: nowrap; }
 .boleto__muestra { font: 400 1.2cqw/1.3 var(--sans); }
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
 .dialogo__cabeza { display: block; }
 .dialogo__pie { flex-direction: column; align-items: stretch; text-align: center; }
 .pasa { justify-content: center; }
@@ -595,6 +596,7 @@ html[data-diagnostico] .pie__estado { display: block; }
 .boleto__datos dt { font-size: 3.6cqw; }
 .boleto__datos dd { font-size: 6.6cqw; }
 .boleto__matriz { left: 0; top: 80%; padding: 4cqw 6cqw; border-left: 0; border-top: 0.8cqw dotted rgba(248, 238, 219, 0.75); display: grid; grid-template-columns: 1fr 44cqw; align-content: center; column-gap: 3cqw; }
+.boleto__mpers { display: none; }
 .boleto__mzona, .boleto__mfila { grid-column: 1; }
 .boleto__mzona { font-size: 5.8cqw; margin-bottom: 0.6cqw !important; white-space: nowrap; }
 .boleto__mfila { font-size: 4cqw; }

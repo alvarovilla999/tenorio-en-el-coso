@@ -13,9 +13,9 @@ window.TENORIO = {
   },
 
 entradas: [
-    { id: "grada", nombre: "Grada",        precio: 18, muestra: { fila: 3, asiento: 41 }, color: "#b8653a", anillo: [86, 102] },
-    { id: "alto",  nombre: "Tendido alto", precio: 22, muestra: { fila: 12, asiento: 27 }, color: "#7d90b4", anillo: [69, 86] },
-    { id: "bajo",  nombre: "Tendido bajo", precio: 26, muestra: { fila: 5, asiento: 14 }, color: "#e0a94f", anillo: [57, 69] }
+    { id: "grada", nombre: "Grada",        precio: 18, muestra: { fila: 3, asiento: 41 }, personaje: "El Comendador", matriz: "#8a3a17", color: "#b8653a", anillo: [86, 102] },
+    { id: "alto",  nombre: "Tendido alto", precio: 22, muestra: { fila: 12, asiento: 27 }, personaje: "Doña Inés", matriz: "#1f3f66", color: "#7d90b4", anillo: [69, 86] },
+    { id: "bajo",  nombre: "Tendido bajo", precio: 26, muestra: { fila: 5, asiento: 14 }, personaje: "Don Juan", matriz: "#85590c", color: "#e0a94f", anillo: [57, 69] }
   ],
   ivaIncluido: true,
   ventaDesde: "6 de septiembre de 2027",

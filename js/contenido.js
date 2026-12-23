@@ -317,14 +317,15 @@
   function campo(dl, nombre, valor, clase) {
     var d = el("div", clase); d.appendChild(el("dt", null, nombre)); d.appendChild(el("dd", null, valor)); dl.appendChild(d);
   }
-  function crearBoleto(z, k) {
+  function crearBoleto(z, k, papel) {
     var ob = D.programa.filter(function (g) { return g.ver === "obra"; })[0], m = z.muestra || { fila: 1, asiento: 1 };
     var asiento = m.asiento + k, num = "TC-" + z.id.toUpperCase() + "-" + ("0" + m.fila).slice(-2) + "-" + ("00" + asiento).slice(-3);
-    var b = el("article", "boleto"); b.setAttribute("data-zona", z.id); b.style.setProperty("--zona", z.color);
+    var b = el("article", "boleto"); b.setAttribute("data-zona", z.id); b.style.setProperty("--zona", z.color); b.style.setProperty("--matriz", z.matriz);
     b.setAttribute("aria-label", "Entrada de " + z.nombre + ", fila " + m.fila + ", asiento " + asiento);
     var pic = el("picture", "boleto__fondo"), so = el("source"), im = el("img");
-    so.media = "(max-width: 720px)"; so.srcset = "assets/img/boleto/vertical.webp"; im.src = "assets/img/boleto/horizontal.webp"; im.alt = "";
-    pic.appendChild(so); pic.appendChild(im); b.appendChild(pic);
+    so.media = "(max-width: 720px)"; so.srcset = "assets/img/boleto/" + z.id + "_vertical.webp"; im.src = "assets/img/boleto/" + z.id + "_horizontal.webp"; im.alt = "";
+    if (!papel) pic.appendChild(so); // en papel, siempre el apaisado
+    pic.appendChild(im); b.appendChild(pic);
     var c = el("div", "boleto__cuerpo"), t = el("p", "boleto__titulo");
     c.appendChild(el("p", "boleto__obra", "Don Juan Tenorio, de José Zorrilla"));
     t.appendChild(document.createTextNode("Tenorio ")); t.appendChild(el("i", null, "en el")); t.appendChild(document.createTextNode(" Coso")); c.appendChild(t);
@@ -334,7 +335,7 @@
     campo(dl, "Zona", z.nombre, "boleto__zona"); campo(dl, "Fila", String(m.fila)); campo(dl, "Asiento", String(asiento)); campo(dl, "Precio", importe(z.precio));
     c.appendChild(dl); b.appendChild(c);
     var mt = el("div", "boleto__matriz"); mt.setAttribute("aria-hidden", "true");
-    mt.appendChild(el("p", "boleto__mzona", z.nombre)); mt.appendChild(el("p", "boleto__mfila", "Fila " + m.fila)); mt.appendChild(el("p", "boleto__mfila", "Asiento " + asiento));
+    mt.appendChild(el("p", "boleto__mzona", z.nombre)); mt.appendChild(el("p", "boleto__mpers", z.personaje)); mt.appendChild(el("p", "boleto__mfila", "Fila " + m.fila)); mt.appendChild(el("p", "boleto__mfila", "Asiento " + asiento));
     // Barras de adorno: no codifican nada
     var sv = svgEl("svg", { viewBox: "0 0 120 40", preserveAspectRatio: "none", class: "boleto__barras" }), x = 0, r = m.fila * 97 + asiento * 31 + z.precio;
     while (x < 118) { r = (r * 73 + 41) % 997; var w = 1 + r % 3; sv.appendChild(svgEl("rect", { x: x, y: 0, width: w, height: 40 })); x += w + 1 + (r >> 3) % 3; }
@@ -360,7 +361,7 @@
     $("#imprimirBoleto").addEventListener("click", function () {
       var z = D.entradas.filter(function (e) { return e.id === estado.zona; })[0], hoja = $("#impresion"), fotos = [];
       hoja.textContent = "";
-      for (var k = 0; k < estado.n; k++) hoja.appendChild(crearBoleto(z, k));
+      for (var k = 0; k < estado.n; k++) hoja.appendChild(crearBoleto(z, k, true));
       $$("img", hoja).forEach(function (i) { if (i.decode) fotos.push(i.decode().catch(function () {})); });
       Promise.all(fotos).then(function () { window.print(); });
     });
