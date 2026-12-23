@@ -31,7 +31,7 @@
 
   /* ---------- Entradas suaves ---------- */
   if (!reducido && window.IntersectionObserver) {
-    var grupos = [".seccion .titulo", ".compra > *", ".plano", ".acto", ".franja", ".plato", ".mapa-ruedo", ".barra-larga", ".filas > div", ".preguntas details", ".dias li", ".accesible__lista li", ".cifras > div", ".equipo li", ".modelo figure"];
+    var grupos = [".seccion .titulo", ".compra > *", ".plano", ".acto", ".franja", ".plato", ".mapa-ruedo", ".barra-larga", ".tira figure", ".preguntas__img", ".filas > div", ".preguntas details", ".dias li", ".accesible__lista li", ".cifras > div", ".equipo li", ".modelo figure"];
     var ob = new IntersectionObserver(function (L) {
       L.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("visto"); ob.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });

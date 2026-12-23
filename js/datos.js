@@ -13,9 +13,9 @@ window.TENORIO = {
   },
 
 entradas: [
-    { id: "grada", nombre: "Grada",        precio: 18, color: "#b8653a", anillo: [86, 102] },
-    { id: "alto",  nombre: "Tendido alto", precio: 22, color: "#7d90b4", anillo: [69, 86] },
-    { id: "bajo",  nombre: "Tendido bajo", precio: 26, color: "#e0a94f", anillo: [57, 69] }
+    { id: "grada", nombre: "Grada",        precio: 18, muestra: { fila: 3, asiento: 41 }, color: "#b8653a", anillo: [86, 102] },
+    { id: "alto",  nombre: "Tendido alto", precio: 22, muestra: { fila: 12, asiento: 27 }, color: "#7d90b4", anillo: [69, 86] },
+    { id: "bajo",  nombre: "Tendido bajo", precio: 26, muestra: { fila: 5, asiento: 14 }, color: "#e0a94f", anillo: [57, 69] }
   ],
   ivaIncluido: true,
   ventaDesde: "6 de septiembre de 2027",
@@ -23,8 +23,8 @@ entradas: [
   abonados: "¿Eres abonado de la Feria de San Lorenzo? Tienes una entrada gratis: canjéala en taquilla hasta el 24 de octubre.",
 
 programa: [
-    { hora: "10:00", fin: "16:30", titulo: "Ruta de las Ánimas", ver: "animas",
-      texto: "Media hora de visita teatralizada por corrales, chiqueros y callejón, en grupos de hasta 25 personas. Reserva tu turno donde se compran las entradas. De 10:00 a 14:00 puedes quedarte después un rato en el tendido.", dato: "Gratis" },
+    { hora: "10:00", fin: "16:30", pausa: ["14:00", "15:00"], titulo: "Ruta de las Ánimas", ver: "animas",
+      texto: "Media hora de visita teatralizada por corrales, chiqueros y callejón, en grupos de hasta 25 personas. Por la mañana, de 10:00 a 14:00, y por la tarde, de 15:00 a 16:30. No hace falta entrada para la función, solo reservar turno.", dato: "Gratis y para cualquiera" },
     { hora: "17:30", fin: "", titulo: "Se abren las puertas", ver: "puertas",
       texto: "Se entra por la calle Coso. Queda una hora para encontrar tu sitio mientras cae la tarde.", dato: "Con tu entrada" },
     { hora: "18:30", fin: "21:00", titulo: "Don Juan Tenorio", ver: "obra",
@@ -111,7 +111,11 @@ portada: {
     texto: "T2"
   },
 
-documentos: { mostrar: false },
+documentos: {
+    mostrar: true,
+    informe: "documentos/Informe_Tenorio.pdf",
+    presentacion: "documentos/Presentacion_Tenorio.pptx"
+  },
 
   lluvia: {
     fecha: "domingo 31 de octubre",
@@ -124,7 +128,7 @@ documentos: { mostrar: false },
     { p: "¿Se ve bien desde cualquier sitio?", r: "Desde casi todos. El escenario está en el centro del ruedo y el decorado se ha adaptado para verse en redondo. Si un food truck tapa algo desde alguna localidad, no se vende a precio completo." },
     { p: "¿Cuándo salen a la venta las entradas?", r: "El 6 de septiembre de 2027. Puedes llevarte hasta 8 por compra." },
     { p: "Soy abonado de la Feria de San Lorenzo", r: "Entonces tienes una entrada gratis. Canjéala en taquilla hasta el 24 de octubre." },
-    { p: "¿Hay que pagar la Ruta de las Ánimas?", r: "No, es gratis. Dura media hora y va en grupos de hasta 25 personas. El primero sale a las 10:00 y el último, a las 16:00. Reserva tu turno donde se compran las entradas. Si quedan plazas, se dan en la puerta." },
+    { p: "¿Hay que pagar la Ruta de las Ánimas?", r: "No, es gratis y puede venir cualquiera, aunque no tenga entrada para la función. Dura media hora y va en grupos de hasta 25 personas. Por la mañana el primero sale a las 10:00 y el último, a las 13:30. Por la tarde, de las 15:00 a las 16:00. Reserva tu turno donde se compran las entradas. Si quedan plazas, se dan en la puerta." },
     { p: "¿Qué hago con el vaso?", r: "Es reutilizable y lleva un depósito. Lo devuelves en las barras o en los puestos y lo recuperas." },
     { p: "¿Puedo bajar al ruedo cuando acabe?", r: "Sí, con tu entrada. El paso se controla en la puerta y, si el ruedo está lleno, puedes esperar en el tendido hasta que salga gente." },
     { p: "Si cambia la fecha y no puedo ir, ¿me devolvéis el dinero?", r: "Sí. Si te avisamos el viernes, pídelo antes de las 14:00 del sábado 30. Si el cambio se decide el mismo sábado, tienes hasta las 14:00 del domingo 31." }

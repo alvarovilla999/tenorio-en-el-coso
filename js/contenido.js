@@ -217,6 +217,10 @@
       fondo.appendChild(img);
       var t = el("span", "franja__tramo"), a0 = mins(g.hora), a1 = g.fin ? mins(g.fin) : a0 + 60;
       t.style.left = (100 * (a0 - DIA0) / (DIA1 - DIA0)) + "%"; t.style.width = (100 * (a1 - a0) / (DIA1 - DIA0)) + "%";
+      if (g.pausa) { // hueco en la franja mientras no hay actividad
+        var h0 = (100 * (mins(g.pausa[0]) - a0) / (a1 - a0)) + "%", h1 = (100 * (mins(g.pausa[1]) - a0) / (a1 - a0)) + "%";
+        t.style.webkitMaskImage = t.style.maskImage = "linear-gradient(90deg, #000 " + h0 + ", transparent " + h0 + ", transparent " + h1 + ", #000 " + h1 + ")";
+      }
       if (n === 4) t.classList.add("franja__tramo--baja");
       franja.appendChild(t);
       b.addEventListener("click", function () { elegir(n); });
@@ -308,11 +312,59 @@
     ca.textContent = dias > 1 ? "Faltan " + dias + " días" : dias === 1 ? "Es mañana" : dias === 0 ? "Es hoy" : "";
   }
 
-  /* Diálogo de compra simulada */
-  var dlg = $("#dialogoCompra"), btn = $("#comprar");
-  if (btn && dlg) btn.addEventListener("click", function () {
+  /* ---------- Compra simulada: el boleto ---------- */
+  var dlg = $("#dialogoCompra"), btn = $("#comprar"), cajaB = $("#dialogoBoleto"), cual = 0;
+  function campo(dl, nombre, valor, clase) {
+    var d = el("div", clase); d.appendChild(el("dt", null, nombre)); d.appendChild(el("dd", null, valor)); dl.appendChild(d);
+  }
+  function crearBoleto(z, k) {
+    var ob = D.programa.filter(function (g) { return g.ver === "obra"; })[0], m = z.muestra || { fila: 1, asiento: 1 };
+    var asiento = m.asiento + k, num = "TC-" + z.id.toUpperCase() + "-" + ("0" + m.fila).slice(-2) + "-" + ("00" + asiento).slice(-3);
+    var b = el("article", "boleto"); b.setAttribute("data-zona", z.id); b.style.setProperty("--zona", z.color);
+    b.setAttribute("aria-label", "Entrada de " + z.nombre + ", fila " + m.fila + ", asiento " + asiento);
+    var pic = el("picture", "boleto__fondo"), so = el("source"), im = el("img");
+    so.media = "(max-width: 720px)"; so.srcset = "assets/img/boleto/vertical.webp"; im.src = "assets/img/boleto/horizontal.webp"; im.alt = "";
+    pic.appendChild(so); pic.appendChild(im); b.appendChild(pic);
+    var c = el("div", "boleto__cuerpo"), t = el("p", "boleto__titulo");
+    c.appendChild(el("p", "boleto__obra", "Don Juan Tenorio, de José Zorrilla"));
+    t.appendChild(document.createTextNode("Tenorio ")); t.appendChild(el("i", null, "en el")); t.appendChild(document.createTextNode(" Coso")); c.appendChild(t);
+    c.appendChild(el("p", "boleto__fecha", D.evento.fecha + ", " + ob.hora));
+    c.appendChild(el("p", "boleto__lugar", D.evento.lugar + ". Puertas a las " + D.evento.apertura));
+    var dl = el("dl", "boleto__datos");
+    campo(dl, "Zona", z.nombre, "boleto__zona"); campo(dl, "Fila", String(m.fila)); campo(dl, "Asiento", String(asiento)); campo(dl, "Precio", importe(z.precio));
+    c.appendChild(dl); b.appendChild(c);
+    var mt = el("div", "boleto__matriz"); mt.setAttribute("aria-hidden", "true");
+    mt.appendChild(el("p", "boleto__mzona", z.nombre)); mt.appendChild(el("p", "boleto__mfila", "Fila " + m.fila)); mt.appendChild(el("p", "boleto__mfila", "Asiento " + asiento));
+    // Barras de adorno: no codifican nada
+    var sv = svgEl("svg", { viewBox: "0 0 120 40", preserveAspectRatio: "none", class: "boleto__barras" }), x = 0, r = m.fila * 97 + asiento * 31 + z.precio;
+    while (x < 118) { r = (r * 73 + 41) % 997; var w = 1 + r % 3; sv.appendChild(svgEl("rect", { x: x, y: 0, width: w, height: 40 })); x += w + 1 + (r >> 3) % 3; }
+    mt.appendChild(sv); mt.appendChild(el("p", "boleto__num", num)); mt.appendChild(el("p", "boleto__muestra", "Muestra sin valor")); b.appendChild(mt);
+    return b;
+  }
+  function verBoleto() {
     var z = D.entradas.filter(function (e) { return e.id === estado.zona; })[0];
-    $("#dialogoResumen").textContent = estado.n + (estado.n === 1 ? " entrada de " : " entradas de ") + z.nombre + ", " + importe(z.precio * estado.n) + " con IVA. " + D.evento.fecha + ".";
-    if (dlg.showModal) dlg.showModal(); else alert($("#dialogoResumen").textContent);
-  });
+    cajaB.textContent = ""; cajaB.appendChild(crearBoleto(z, cual));
+    $("#pasaBoletos").hidden = estado.n < 2;
+    $("#boletoCual").textContent = "Entrada " + (cual + 1) + " de " + estado.n;
+    $("#boletoAntes").disabled = cual === 0; $("#boletoSigue").disabled = cual === estado.n - 1;
+  }
+  if (btn && dlg) {
+    btn.addEventListener("click", function () {
+      var z = D.entradas.filter(function (e) { return e.id === estado.zona; })[0];
+      $("#dialogoTitulo").textContent = "Nos vemos en " + (z.id === "grada" ? "la " : "el ") + z.nombre.toLowerCase();
+      $("#dialogoResumen").textContent = estado.n + (estado.n === 1 ? " entrada, " : " entradas, ") + importe(z.precio * estado.n) + " con IVA";
+      cual = 0; verBoleto();
+      if (dlg.showModal) { dlg.showModal(); dlg.scrollTop = 0; } else alert($("#dialogoResumen").textContent);
+    });
+    // Se imprimen todas las entradas de la compra; desde ahí el navegador deja guardar en PDF
+    $("#imprimirBoleto").addEventListener("click", function () {
+      var z = D.entradas.filter(function (e) { return e.id === estado.zona; })[0], hoja = $("#impresion"), fotos = [];
+      hoja.textContent = "";
+      for (var k = 0; k < estado.n; k++) hoja.appendChild(crearBoleto(z, k));
+      $$("img", hoja).forEach(function (i) { if (i.decode) fotos.push(i.decode().catch(function () {})); });
+      Promise.all(fotos).then(function () { window.print(); });
+    });
+    $("#boletoAntes").addEventListener("click", function () { cual = Math.max(0, cual - 1); verBoleto(); });
+    $("#boletoSigue").addEventListener("click", function () { cual = Math.min(estado.n - 1, cual + 1); verBoleto(); });
+  }
 })();
